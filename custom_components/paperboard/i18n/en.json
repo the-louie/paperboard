@@ -113,7 +113,7 @@
     "dry_day": "dry"
   },
   "now": {
-    "now": "OUTSIDE",
+    "now": "nu",
     "humidity": "Humidity",
     "wind": "Wind",
     "pressure": "Pressure",
@@ -172,7 +172,7 @@
     "temp": "TEMP",
     "rain": "RAIN",
     "wind": "WIND",
-    "price": "POWER /KWH",
+    "price": "Price /kWh",
     "now": "Now"
   },
   "layout": {
