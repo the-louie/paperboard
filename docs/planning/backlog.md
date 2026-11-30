@@ -1,6 +1,6 @@
 # Backlog — paperboard
 
-Next ID: **B-135**
+Next ID: **B-137**
 
 **Sources:**
       Measured 18:05 on ha-host: a **warm** render takes **1,149 ms** (the max was 3,674 ms
@@ -241,9 +241,9 @@ optional swedish", "we need this in next version, it can be 0.2.0".
 ## Next — Pre-release testing (goal: the repo version is proven on the owner's real data and HA version before the owner releases it)
 
 Owner 2026-11-30 21:15: "do more testing on paperboard". HA runs 0.2.2; the repo has two sprints more (14 files differ).
-- [ ] **B-128 · Suite on the production HA version** · 1h · prio P1 · src: owner 2026-11-30 · NOWAIT
+- [x] **B-128 · Suite on the production HA version** · 1h · prio P1 · src: owner 2026-11-30 · NOWAIT
       Tests pin HA 2026.11.0; production runs 2026.11.3. Run the whole suite in a scratch venv on 2026.11.3. DoD: same pass count, or each difference explained.
-- [ ] **B-129 · Live-states render matrix** · 3h · prio P1 · src: owner 2026-11-30 · NOWAIT
+- [x] **B-129 · Live-states render matrix** · 3h · prio P1 · src: owner 2026-11-30 · NOWAIT
       Read (only) today's states and forecasts from the owner's HA; render every built-in layout for every panel profile in EN and SV with the repo code. DoD: no exception, every frame within the render budget, a contact sheet checked by eye.
 - [ ] **B-130 · Degradation fuzz** · 3h · prio P1 · src: owner 2026-11-30 · NOWAIT
       For every layout and every role: entity missing, `unavailable`, `unknown`, non-numeric, extreme numbers, empty forecast. DoD: no exception in any combination; failures become tests.
@@ -253,6 +253,10 @@ Owner 2026-11-30 21:15: "do more testing on paperboard". HA runs 0.2.2; the repo
       A throwaway HA 2026.11.3 container on a local machine with the repo integration, a fake TRMNL polling the device API for 30 min. DoD: render times, event-loop warnings and log errors measured; container removed.
 - [ ] **B-133 · Coverage gaps** · 3h · prio P2 · src: owner 2026-11-30 · NOWAIT
       Coverage report (scratch venv); tests for the largest untested branches in the request paths. DoD: report in the sprint notes, new tests pass.
+- [x] **B-135 · Pixel fonts scale by whole multiples on big panels** · 1h · prio P1 · src: B-129
+      The code picked the nearest native size (max 21 px), so on a 3.1x panel every pixel-font label was 45 % of its intended size; layout-schema.md says integer upscaling. Fixed: `style.pixel_size`, semibold offset of one font pixel. Only the TRMNL X golden changed.
+- [ ] **B-136 · Text overflow on panels smaller than 800x480** · 2h · prio P3 · src: B-129
+      Playdate (400x240): pixel fonts cannot go below 12 px, so at scale 0.5 labels truncate ("Vi…"), the chart's sunset label is clipped and energy rows overlap. Options: Inter below the smallest pixel size, or drop rows that do not fit.
 - [ ] **B-134 · Release checklist** · 1h · prio P1 · src: B-128..B-133 · NOWAIT
       Results and what the owner checks before tagging. DoD: one page in docs/planning.
 

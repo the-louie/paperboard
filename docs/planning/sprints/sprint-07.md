@@ -1,7 +1,7 @@
 # Sprint 07 — Pre-release testing
 **Status:** active (opened 2026-11-30)
-**Current ticket:** T-01
-**Last completed:** —
+**Current ticket:** T-03
+**Last completed:** T-02
 **Budget:** 17h estimated. Below the band: it is the whole of the owner's testing request.
 
 ## Goal
@@ -15,8 +15,8 @@ owner's real data, on the production HA version, and under bad data, before the 
 ## Tickets
 | ID | Title | Est h | Deps | From | Status | Notes |
 |---|---|---|---|---|---|---|
-| T-01 | Suite on the production HA version | 1 | — | B-128 | todo | |
-| T-02 | Live-states render matrix | 3 | — | B-129 | todo | |
+| T-01 | Suite on the production HA version | 1 | — | B-128 | done | 337/337 on HA 2026.11.3 (scratch venv) and on the pinned 2026.11.0; same 5 warnings |
+| T-02 | Live-states render matrix | 3 | — | B-129 | done | 7 layouts x 58 profiles x EN/SV = 812 frames from the owner's live states: 0 exceptions, 0 dropped widgets, p50 141 ms, max 608 ms (budget 2000), largest PNG 9 % of its byte limit. Found: pixel fonts did not scale on big panels (fixed, B-135); text overflows on panels under 800x480 (B-136) |
 | T-03 | Degradation fuzz | 3 | — | B-130 | todo | |
 | T-04 | Upgrade from 0.2.2 | 2 | — | B-131 | todo | |
 | T-05 | Staging soak | 4 | T-01 | B-132 | todo | |
@@ -24,5 +24,6 @@ owner's real data, on the production HA version, and under bad data, before the 
 | T-07 | Release checklist | 1 | all | B-134 | todo | |
 
 ## Scope changes
+- 2026-11-30: B-135 (found by T-02, a defect against the documented rule) fixed inside T-02: 1 golden changed (TRMNL X), checked by eye.
 
 ## Retro

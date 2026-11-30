@@ -22,6 +22,13 @@ SCALE: dict[str, tuple[str, int]] = {
 INTER_WEIGHTS = {"regular": 600, "bold": 700, "heavy": 800}
 
 
+def pixel_size(target: float) -> tuple[int, int]:
+    """The pixel font and integer multiple closest to `target` px (layout-schema.md: pixel
+    fonts never scale fractionally). Ties go to the smaller multiple, then the smaller font."""
+    return min(((n, k) for n in PIXEL_SIZES for k in range(1, 9)),
+               key=lambda nk: (abs(nk[0] * nk[1] - target), nk[1], nk[0]))
+
+
 @dataclass(frozen=True)
 class Theme:
     """Everything a widget needs to pick fonts and fills for one panel."""
@@ -32,9 +39,8 @@ class Theme:
     def text(self, size: str, bold: bool = False) -> TextStyle:
         family, px = SCALE[size]
         if family.startswith("TRMNL"):
-            target = px * self.scale_factor
-            native = min(PIXEL_SIZES, key=lambda n: abs(n - target))
-            return TextStyle(f"TRMNL{native}", 700 if bold else PIXEL_SEMIBOLD, native)
+            native, times = pixel_size(px * self.scale_factor)
+            return TextStyle(f"TRMNL{native}", 700 if bold else PIXEL_SEMIBOLD, native * times)
         return TextStyle(family, INTER_WEIGHTS["bold" if bold else "regular"],
                          round(px * self.scale_factor))
 
