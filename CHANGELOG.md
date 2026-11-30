@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Timeline charts can show the weather forecast's temperature (`temperature`) and
+  precipitation (`precipitation`), and the history of any numeric sensor (`history`, bound
+  with the new **Chart sensor (history)** role). They share the time axis with price and solar.
+- A timeline with nothing to draw (no price, no solar) falls back to temperature and rain,
+  so a home without solar or an hourly price still gets a chart. Set `fallback: []` to keep
+  the old behaviour of leaving the area out.
+- `past_hours` on the timeline starts the axis before now, for sensor history.
+
+### Fixed
+- No "Referenced entities … are missing" warning at Home Assistant start when the weather
+  entity has not loaded yet.
+
 ## [0.2.2] - 2026-11-21
 
 ### Changed

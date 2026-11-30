@@ -192,7 +192,7 @@ optional swedish", "we need this in next version, it can be 0.2.0".
 
 ## Next — Chart data sources (goal: the charts are useful in a home without solar, a battery or an hourly electricity price)
 
-- [ ] **B-119 · Any data series as the base of a chart** · epic, split 2026-11-30 into B-120..B-127 · NOWAIT · prio P1 · src: owner 2026-11-30
+- [x] **B-119 · Any data series as the base of a chart** · epic, done 2026-11-30 in Sprint 06 (B-120..B-127); release is the owner's · prio P1 · src: owner 2026-11-30
       Owner 2026-11-30: "allow different types of datasources for the different graphs, today it's
       mostly solar/electricy priced graphs, but for people that doesn't have solar/batteries or pay a
       flat price for the electricity we should allow for other data to be the base for the graphs.
@@ -209,33 +209,33 @@ optional swedish", "we need this in next version, it can be 0.2.0".
       `energi`, `bento`, `trmnl`, `tidningen`), drawable today: `price`, `solar_forecast`; the weather role's
       hourly forecast is already cached (`data.py` ForecastCache), so temperature and precipitation need no new
       fetch; sensor history needs a new recorder read (executor, cached).
-- [ ] **B-120 · Design note: chart series sources** · 2h · prio P1 · src: B-119 · NOWAIT
+- [x] **B-120 · Design note: chart series sources** · 2h · prio P1 · src: B-119 · NOWAIT
       Answers B-119's grooming questions in `docs/design/data-sources.md`: first cut = `price`, `solar_forecast`,
       `temperature_forecast`, `precipitation_forecast`, `sensor_history`; layout syntax (a string id, or
       `{source: sensor_history, role: chart_sensor}`); config-flow roles; defaults without price/solar; how two
       units share one time axis. DoD: note committed, every later row below matches it.
-- [ ] **B-121 · Series-source registry** · 4h · prio P1 · src: B-119 · NOWAIT
+- [x] **B-121 · Series-source registry** · 4h · prio P1 · src: B-119 · NOWAIT
       Replace the hard-wired `price_chart`/`solar_chart` choice with a registry of sources returning one
       `TimeSeries` (points, unit, style: line/bars/step). Price and solar move onto it with unchanged golden images.
       DoD: suite green, goldens byte-identical.
-- [ ] **B-122 · Temperature forecast series** · 3h · prio P1 · src: B-119 · NOWAIT
+- [x] **B-122 · Temperature forecast series** · 3h · prio P1 · src: B-119 · NOWAIT
       From the weather role's hourly forecast; line with min/max labels; °C/°F from HA units. DoD: golden image +
       a test for a missing forecast (area drops cleanly).
-- [ ] **B-123 · Precipitation forecast series** · 3h · prio P1 · src: B-119 · NOWAIT
+- [x] **B-123 · Precipitation forecast series** · 3h · prio P1 · src: B-119 · NOWAIT
       Hourly precipitation as bars (mm or in), probability as an option where the forecast has it; zero-rain day
       draws a flat baseline with a "no rain" label, not an empty box. DoD: goldens for rain and no-rain days.
-- [ ] **B-124 · Sensor history series** · 4h · prio P1 · src: B-119 · NOWAIT
+- [x] **B-124 · Sensor history series** · 4h · prio P1 · src: B-119 · NOWAIT
       Any numeric sensor bound to a new role, past N hours from the recorder (executor job, cached per render
       period, non-numeric states skipped); drawn up to "now" on the shared axis. DoD: tests with a fake recorder;
       no event-loop blocking (checked with HA's debug mode in the test harness).
-- [ ] **B-125 · Two units on one axis** · 3h · prio P1 · src: B-119 · NOWAIT
+- [x] **B-125 · Two units on one axis** · 3h · prio P1 · src: B-119 · NOWAIT
       Left and right scale labels when two series differ in unit (e.g. price + temperature); same unit shares one
       scale. DoD: goldens for price+temperature and temperature+precipitation.
-- [ ] **B-126 · Defaults and config flow** · 3h · prio P1 · src: B-119 · NOWAIT
+- [x] **B-126 · Defaults and config flow** · 3h · prio P1 · src: B-119 · NOWAIT
       Bundled layouts default to `[solar_forecast, price]` but fall back to `[temperature_forecast,
       precipitation_forecast]` when neither is bound; options-flow selector for the history role; EN + SV strings.
       DoD: an empty-house fixture renders a temperature/rain chart; the i18n test passes.
-- [ ] **B-127 · Docs and release notes** · 1h · prio P1 · src: B-119 · NOWAIT
+- [x] **B-127 · Docs and release notes** · 1h · prio P1 · src: B-119 · NOWAIT
       README chart section, `data-sources.md`, CHANGELOG under Unreleased. Release itself is an owner decision.
 
 ## Cross-cutting
