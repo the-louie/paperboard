@@ -8,6 +8,8 @@ the cheapest window; figures never on lines.
 from __future__ import annotations
 
 import datetime as dt
+from collections.abc import Callable
+from dataclasses import dataclass
 
 from . import fmt, i18n
 from .layouts import Snapshot
@@ -172,3 +174,40 @@ def night_shading(svg: Svg, snap: Snapshot, theme: Theme, axis: TimeAxis, top: f
             text = f"{i18n.t(lang, 'chart.sunrise')} {b.astimezone(tz):%H:%M}"
             svg.rect(axis.x(b) - p(72), top + p(1), p(70), p(14), theme.paper)
             svg.text(axis.x(b) - p(3), top + p(12), text, style, "end")
+
+
+# ---------------------------------------------------------------- series sources (B-121)
+
+Draw = Callable[[Svg, Rect, Snapshot, Measurer, Theme, TimeAxis, dict], bool]
+
+
+@dataclass(frozen=True)
+class SeriesSource:
+    """One kind of data the timeline can stack: its share of the height, and how to draw it."""
+
+    weight: float
+    available: Callable[[Snapshot], bool]
+    draw: Draw
+
+
+SOURCES: dict[str, SeriesSource] = {}
+
+
+def series_source(name: str, weight: float, available: Callable[[Snapshot], bool]
+                  ) -> Callable[[Draw], Draw]:
+    def register(fn: Draw) -> Draw:
+        SOURCES[name] = SeriesSource(weight, available, fn)
+        return fn
+    return register
+
+
+@series_source("price", 0.58, lambda s: bool(s.prices and s.prices.points))
+def _price(svg: Svg, r: Rect, snap: Snapshot, m: Measurer, t: Theme, axis: TimeAxis,
+           o: dict) -> bool:
+    return price_chart(svg, r, snap, m, t, axis, int(o.get("cheapest_hours", 2)))
+
+
+@series_source("solar_forecast", 0.42, lambda s: bool(s.solar and s.solar.hours))
+def _solar(svg: Svg, r: Rect, snap: Snapshot, m: Measurer, t: Theme, axis: TimeAxis,
+           o: dict) -> bool:
+    return solar_chart(svg, r, snap, m, t, axis)
