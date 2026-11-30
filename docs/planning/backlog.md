@@ -249,7 +249,7 @@ Owner 2026-11-30 21:15: "do more testing on paperboard". HA runs 0.2.2; the repo
       For every layout and every role: entity missing, `unavailable`, `unknown`, non-numeric, extreme numbers, empty forecast. DoD: no exception in any combination; failures become tests.
 - [x] **B-131 · Upgrade from 0.2.2** · 2h · prio P1 · src: owner 2026-11-30 · NOWAIT
       The config entry, subentries and options as 0.2.2 stored them on the owner's HA (read-only copy, tokens removed) load in the repo version. DoD: a test with that shape passes; no migration error.
-- [ ] **B-132 · Staging soak** · 4h · prio P1 · src: owner 2026-11-30 · NOWAIT
+- [x] **B-132 · Staging soak** · 4h · prio P1 · src: owner 2026-11-30 · NOWAIT
       A throwaway HA 2026.11.3 container on a local machine with the repo integration, a fake TRMNL polling the device API for 30 min. DoD: render times, event-loop warnings and log errors measured; container removed.
 - [x] **B-133 · Coverage gaps** · 3h · prio P2 · src: owner 2026-11-30 · NOWAIT
       Coverage report (scratch venv); tests for the largest untested branches in the request paths. DoD: report in the sprint notes, new tests pass.
@@ -259,7 +259,7 @@ Owner 2026-11-30 21:15: "do more testing on paperboard". HA runs 0.2.2; the repo
       Playdate (400x240): pixel fonts cannot go below 12 px, so at scale 0.5 labels truncate ("Vi…"), the chart's sunset label is clipped and energy rows overlap. Options: Inter below the smallest pixel size, or drop rows that do not fit.
 - [x] **B-137 · History series missed the newest point** · 1h · prio P1 · src: B-133
       The state-change re-read ran before the recorder committed the change (commit interval 1–5 s), so the latest value appeared only at the next 10-min read. Now appended from the event; the 10-min read still reloads the window.
-- [ ] **B-134 · Release checklist** · 1h · prio P1 · src: B-128..B-133 · NOWAIT
+- [x] **B-134 · Release checklist** · 1h · prio P1 · src: B-128..B-133 · NOWAIT
       Results and what the owner checks before tagging. DoD: one page in docs/planning.
 
 ## Cross-cutting
