@@ -1,6 +1,6 @@
 # Backlog — paperboard
 
-Next ID: **B-128**
+Next ID: **B-135**
 
 **Sources:**
       Measured 18:05 on ha-host: a **warm** render takes **1,149 ms** (the max was 3,674 ms
@@ -237,6 +237,24 @@ optional swedish", "we need this in next version, it can be 0.2.0".
       DoD: an empty-house fixture renders a temperature/rain chart; the i18n test passes.
 - [x] **B-127 · Docs and release notes** · 1h · prio P1 · src: B-119 · NOWAIT
       README chart section, `data-sources.md`, CHANGELOG under Unreleased. Release itself is an owner decision.
+
+## Next — Pre-release testing (goal: the repo version is proven on the owner's real data and HA version before the owner releases it)
+
+Owner 2026-11-30 21:15: "do more testing on paperboard". HA runs 0.2.2; the repo has two sprints more (14 files differ).
+- [ ] **B-128 · Suite on the production HA version** · 1h · prio P1 · src: owner 2026-11-30 · NOWAIT
+      Tests pin HA 2026.11.0; production runs 2026.11.3. Run the whole suite in a scratch venv on 2026.11.3. DoD: same pass count, or each difference explained.
+- [ ] **B-129 · Live-states render matrix** · 3h · prio P1 · src: owner 2026-11-30 · NOWAIT
+      Read (only) today's states and forecasts from the owner's HA; render every built-in layout for every panel profile in EN and SV with the repo code. DoD: no exception, every frame within the render budget, a contact sheet checked by eye.
+- [ ] **B-130 · Degradation fuzz** · 3h · prio P1 · src: owner 2026-11-30 · NOWAIT
+      For every layout and every role: entity missing, `unavailable`, `unknown`, non-numeric, extreme numbers, empty forecast. DoD: no exception in any combination; failures become tests.
+- [ ] **B-131 · Upgrade from 0.2.2** · 2h · prio P1 · src: owner 2026-11-30 · NOWAIT
+      The config entry, subentries and options as 0.2.2 stored them on the owner's HA (read-only copy, tokens removed) load in the repo version. DoD: a test with that shape passes; no migration error.
+- [ ] **B-132 · Staging soak** · 4h · prio P1 · src: owner 2026-11-30 · NOWAIT
+      A throwaway HA 2026.11.3 container on a local machine with the repo integration, a fake TRMNL polling the device API for 30 min. DoD: render times, event-loop warnings and log errors measured; container removed.
+- [ ] **B-133 · Coverage gaps** · 3h · prio P2 · src: owner 2026-11-30 · NOWAIT
+      Coverage report (scratch venv); tests for the largest untested branches in the request paths. DoD: report in the sprint notes, new tests pass.
+- [ ] **B-134 · Release checklist** · 1h · prio P1 · src: B-128..B-133 · NOWAIT
+      Results and what the owner checks before tagging. DoD: one page in docs/planning.
 
 ## Cross-cutting
 
