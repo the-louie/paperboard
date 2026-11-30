@@ -18,6 +18,9 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 - No "Referenced entities … are missing" warning at Home Assistant start when the weather
   entity has not loaded yet.
+- On panels bigger than 800×480 (TRMNL X, Kindle, Inkplate 10) the small pixel-font text now
+  scales up in whole multiples, as documented. It stayed at 21 px before, so labels were as
+  small as 45 % of their intended size.
 
 ## [0.2.2] - 2026-11-21
 

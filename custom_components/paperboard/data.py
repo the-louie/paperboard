@@ -70,12 +70,17 @@ class ForecastCache:
         def _stop() -> None:
             unsub_state()
             unsub_timer()
-            self._debouncer.async_cancel()
         return _stop
 
     @callback
-    def _changed(self, _event: Event[EventStateChangedData]) -> None:
-        self.hass.async_create_task(self._debouncer.async_call())
+    def _changed(self, event: Event[EventStateChangedData]) -> None:
+        """Append the new value from the event itself. Re-reading the recorder here returned
+        the history without it: the recorder commits seconds later (Sprint 07 T-06)."""
+        new = numeric_points([event.data["new_state"]] if event.data["new_state"] else [])
+        if not new:
+            return
+        cutoff = (dt_util.utcnow() - HISTORY_WINDOW).isoformat()
+        self.points = [p for p in self.points if p[0] >= cutoff and p[0] < new[0][0]] + new
 
     async def _tick(self, _now: dt.datetime) -> None:
         await self.async_refresh()
@@ -294,8 +299,6 @@ class HistoryCache:
     def __init__(self, hass: HomeAssistant, entity: str | None) -> None:
         self.hass, self.entity = hass, entity if isinstance(entity, str) else None
         self.points: list[tuple[str, float]] = []  # (ISO time, value), oldest first
-        self._debouncer = Debouncer(hass, _LOGGER, cooldown=HISTORY_REFRESH.total_seconds(),
-                                    immediate=True, function=self.async_refresh)
 
     async def async_refresh(self) -> None:
         if not self.entity:
@@ -323,12 +326,17 @@ class HistoryCache:
         def _stop() -> None:
             unsub_state()
             unsub_timer()
-            self._debouncer.async_cancel()
         return _stop
 
     @callback
-    def _changed(self, _event: Event[EventStateChangedData]) -> None:
-        self.hass.async_create_task(self._debouncer.async_call())
+    def _changed(self, event: Event[EventStateChangedData]) -> None:
+        """Append the new value from the event itself. Re-reading the recorder here returned
+        the history without it: the recorder commits seconds later (Sprint 07 T-06)."""
+        new = numeric_points([event.data["new_state"]] if event.data["new_state"] else [])
+        if not new:
+            return
+        cutoff = (dt_util.utcnow() - HISTORY_WINDOW).isoformat()
+        self.points = [p for p in self.points if p[0] >= cutoff and p[0] < new[0][0]] + new
 
     async def _tick(self, _now: dt.datetime) -> None:
         await self.async_refresh()
