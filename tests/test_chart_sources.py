@@ -95,3 +95,58 @@ def test_nothing_to_draw_drops_the_area(measure):
 def test_unknown_series_is_ignored(measure):
     ok, _ = timeline(snap(hourly()), measure, series=["nonsense", "temperature"])
     assert ok
+
+
+def history(hours=14):
+    """Outdoor temperature, one reading per 20 min, falling from 3° to -1°."""
+    start = NOW - dt.timedelta(hours=hours)
+    return [((start + dt.timedelta(minutes=20 * i)).isoformat(), round(3 - i * 4 / (hours * 3), 2))
+            for i in range(hours * 3)]
+
+
+def history_snap(**kw) -> Snapshot:
+    return snap(hourly(), history=history(),
+                roles={"chart_sensor": "sensor.outdoor"},
+                states={"sensor.outdoor": {"state": "-1.0", "attributes": {
+                    "unit_of_measurement": "°C", "friendly_name": "Outdoor"}}}, **kw)
+
+
+def test_history_then_forecast(measure):
+    """Past 12 h of a sensor, then the forecast, on one axis; 'now' in the middle."""
+    ok, png = timeline(history_snap(), measure, series=["history", "temperature"],
+                       past_hours=12, night="none")
+    assert ok
+    assert_golden("chart_history_past12", png)
+
+
+def test_history_needs_points(measure):
+    ok, _ = timeline(snap(hourly()), measure, series=["history"], fallback=[])
+    assert not ok
+
+
+def test_numeric_points_skip_text_states():
+    from types import SimpleNamespace as S
+
+    from custom_components.paperboard.data import numeric_points
+    t = NOW
+    pts = numeric_points([S(state="1.5", last_changed=t), S(state="unavailable", last_changed=t),
+                          S(state="unknown", last_changed=t), S(state="2", last_changed=t)])
+    assert [v for _, v in pts] == [1.5, 2.0]
+
+
+def test_price_and_temperature_mixed_units(measure):
+    """Two units in one stack: each band keeps its own scale and unit (T-06)."""
+    import json
+    from pathlib import Path
+
+    from custom_components.paperboard.prices import PriceSnapshot, from_state
+    now = dt.datetime(2026, 11, 8, 12, 15, tzinfo=TZ)
+    fixture = Path(__file__).parent / "fixtures/states/owner_2026-11-08.json"
+    state = json.loads(fixture.read_text())["states"]["sensor.nordpool_kwh_se3_sek_2_10_025"]
+    rows = [{"datetime": (now.replace(minute=0) + dt.timedelta(hours=h)).isoformat(),
+             "temperature": 2 + 4 * math.sin(h / 4)} for h in range(26)]
+    s = Snapshot(now=now, width=800, height=480, screen_name="x", lang="en",
+                 forecasts={"hourly": rows}, prices=PriceSnapshot.of(from_state(state, now)))
+    ok, png = timeline(s, measure, series=["price", "temperature"], night="none")
+    assert ok
+    assert_golden("chart_price_temperature", png)

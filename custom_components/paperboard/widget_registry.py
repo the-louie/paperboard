@@ -217,7 +217,9 @@ def _now(svg: Svg, r: Rect, snap: Snapshot, m: Measurer, t: Theme, o: dict) -> b
 def _timeline(svg: Svg, r: Rect, snap: Snapshot, m: Measurer, t: Theme, o: dict) -> bool:
     series = o.get("series", ["solar_forecast", "price"])
     p = t.px
-    axis = axis_for(snap, r, int(o.get("hours", 24)), p(42))
+    past = int(o.get("past_hours", 0))
+    axis = axis_for(snap, r, int(o.get("hours", 24)), p(42), past)
+    now = snap.now if past > 0 else None
     label_h = p(24)
     present = [s for s in series if s in SOURCES and SOURCES[s].available(snap)]
     if not present:  # e.g. no price or solar here: fall back to the weather (B-126)
@@ -234,8 +236,8 @@ def _timeline(svg: Svg, r: Rect, snap: Snapshot, m: Measurer, t: Theme, o: dict)
         h = (avail - p(14)) * SOURCES[name].weight / total
         SOURCES[name].draw(svg, Rect(r.x, y, r.w, h - p(6)), snap, m, t, axis, o)
         y += h
-    now_marker(svg, axis, top + p(14), top + avail)
-    axis_labels(svg, axis, top + avail, t, snap.lang, int(o.get("tick_every", 3)))
+    now_marker(svg, axis, top + p(14), top + avail, now)
+    axis_labels(svg, axis, top + avail, t, snap.lang, int(o.get("tick_every", 3)), now)
     return True
 
 

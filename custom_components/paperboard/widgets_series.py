@@ -88,17 +88,20 @@ def price_chart(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, theme: The
 
 
 def axis_labels(svg: Svg, axis: TimeAxis, y: float, theme: Theme, lang: str,
-                every: int = 3) -> None:
-    """Hour ticks under the stack; the first one reads 'nu'/'now'."""
+                every: int = 3, now: dt.datetime | None = None) -> None:
+    """Hour ticks under the stack; the tick at now (default: the first) reads 'nu'/'now'."""
+    at = now.replace(minute=0, second=0, microsecond=0) if now else axis.start
     for x, t in axis.ticks(every):
         svg.line(x, y, x, y + theme.px(5), 2)
-        first = t == axis.start
+        first = t == at
         svg.text(x, y + theme.px(18), i18n.t(lang, "chart.now") if first else f"{t:%H}",
                  theme.text("xs", bold=first), "middle")
 
 
-def now_marker(svg: Svg, axis: TimeAxis, y0: float, y1: float) -> None:
-    svg.line(axis.x0 + 1, y0, axis.x0 + 1, y1, 2, dash="3 3")
+def now_marker(svg: Svg, axis: TimeAxis, y0: float, y1: float,
+               now: dt.datetime | None = None) -> None:
+    x = axis.x(now) if now else axis.x0 + 1  # the real time: history ends exactly here
+    svg.line(x, y0, x, y1, 2, dash="3 3")
 
 
 
@@ -304,4 +307,42 @@ def precipitation_chart(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, th
             snap.lang, "chart.precipitation_caption",
             total=fmt.with_unit(total, "mm", 1, snap.lang)))
     svg.line(axis.x0, bottom, axis.x1, bottom, 1)
+    return True
+
+
+def history_points(snap: Snapshot) -> list[tuple[dt.datetime, float]]:
+    out = []
+    for when, value in snap.history:
+        try:
+            out.append((dt.datetime.fromisoformat(when), float(value)))
+        except (TypeError, ValueError):
+            continue
+    return sorted(out)
+
+
+@series_source("history", 0.5, lambda s: len(history_points(s)) >= 1)
+def history_chart(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, theme: Theme,
+                  axis: TimeAxis, o: dict | None = None) -> bool:
+    """The chart_sensor's recorded values up to now, as a line; its name and value as caption."""
+    pts = history_points(snap)
+    inside = [(t, v) for t, v in pts if axis.start <= t <= snap.now]
+    before = [v for t, v in pts if t < axis.start]
+    if before:  # the value held when the axis starts
+        inside.insert(0, (axis.start, before[-1]))
+    if not inside:
+        return False
+    inside.append((snap.now, inside[-1][1]))  # it still holds now
+    if inside[-1][0] <= axis.start:
+        return False
+    st = snap.role_state("chart_sensor") or {}
+    attrs = st.get("attributes", {})
+    unit = str(attrs.get("unit_of_measurement") or "")
+    name = str(attrs.get("friendly_name") or snap.roles.get("chart_sensor") or "")
+    style = theme.text("xs", bold=True)
+    title = measure.truncate(name.upper(), style, axis.x0 - r.x - theme.px(2))
+    _label(svg, r, title, unit, theme)
+    line_series(svg, r, axis, theme, inside, theme.px(18))
+    _caption(svg, r, axis, measure, theme,
+             f"{name} {fmt.with_unit(inside[-1][1], unit, 1, snap.lang)}".strip())
+    svg.line(axis.x0, r.y + r.h, axis.x1, r.y + r.h, 1)
     return True

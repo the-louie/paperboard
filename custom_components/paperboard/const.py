@@ -48,6 +48,7 @@ ROLE_FILTERS: dict[str, dict] = {
     "battery_soc": {"domain": "sensor", "device_class": "battery"},
     "battery_power": {"domain": "sensor", "device_class": "power"},
     "sun": {"domain": "sun"},
+    "chart_sensor": {"domain": "sensor"},  # any numeric sensor, for `series: history`
 }
 # Sign conventions differ per meter (Huawei: export positive, import negative). Default: import
 # positive, as HA's Energy dashboard expects.

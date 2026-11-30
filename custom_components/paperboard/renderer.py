@@ -198,7 +198,9 @@ class ScreenRenderer:
                         events={k: list(v) for k, v in self.hub.calendars.events.items()}
                         if self.hub is not None and self.hub.calendars is not None else {},
                         texts=self._render_templates(),
-                        home_name=self.hass.config.location_name or "")
+                        home_name=self.hass.config.location_name or "",
+                        history=list(self.hub.history.points)
+                        if self.hub is not None and self.hub.history is not None else [])
 
     def _render_templates(self) -> dict[str, str]:
         """HA Jinja for text slots, in the loop; a broken template shows its error briefly."""
@@ -218,7 +220,7 @@ class ScreenRenderer:
                            snap.battery, snap.forecasts,
                            snap.prices.points if snap.prices else None,
                            (snap.solar.hours, snap.solar.today_kwh) if snap.solar else None,
-                           snap.events, snap.texts],
+                           snap.events, snap.texts, snap.history],
                           sort_keys=True, default=str)
         return hashlib.sha256(blob.encode()).hexdigest()
 

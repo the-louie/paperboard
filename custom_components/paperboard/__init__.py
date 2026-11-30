@@ -31,7 +31,7 @@ from .const import (
     PROFILE_AUTO,
     SUBENTRY_SCREEN,
 )
-from .data import CalendarCache, ForecastCache, PriceProvider, SolarProvider
+from .data import CalendarCache, ForecastCache, HistoryCache, PriceProvider, SolarProvider
 from .devices import DeviceStore
 from .fonts import load_fonts
 from .layout_watch import SIGNAL_LAYOUTS, LayoutWatcher
@@ -101,6 +101,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: PaperboardConfigEntry) -
     entry.async_on_unload(hub.solar.async_start())
     hub.calendars = CalendarCache(hass, hub.roles.get("calendars"))
     entry.async_on_unload(hub.calendars.async_start())
+    hub.history = HistoryCache(hass, hub.roles.get("chart_sensor"))
+    entry.async_on_unload(hub.history.async_start())
     registry = dr.async_get(hass)
     wanted: set[str] = set()
     for subentry in list(entry.subentries.values()):
