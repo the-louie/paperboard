@@ -41,6 +41,10 @@ class ForecastCache:
     async def async_refresh(self) -> None:
         if not self.entity:
             return
+        if self.hass.states.get(self.entity) is None:
+            # Not loaded yet (HA start-up): asking now only logs "Referenced entities ...
+            # are missing". The state listener refreshes once the entity appears.
+            return
         for kind in FORECAST_TYPES:
             try:
                 resp = await self.hass.services.async_call(
