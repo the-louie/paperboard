@@ -43,7 +43,7 @@ async def test_022_entry_loads_and_serves(hass, hass_client_no_auth, tmp_path, w
     layout_dir = hass.config.path(DOMAIN)
     await hass.async_add_executor_job(_write_layout, layout_dir)
     if with_states:
-        for role, value in ROLES_022.items():
+        for value in ROLES_022.values():
             for entity in [value] if isinstance(value, str) else []:
                 hass.states.async_set(entity, "3.5", {"unit_of_measurement": "°C"})
     assert await async_setup_component(hass, "http", {})
