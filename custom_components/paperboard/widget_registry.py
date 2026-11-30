@@ -220,6 +220,9 @@ def _timeline(svg: Svg, r: Rect, snap: Snapshot, m: Measurer, t: Theme, o: dict)
     axis = axis_for(snap, r, int(o.get("hours", 24)), p(42))
     label_h = p(24)
     present = [s for s in series if s in SOURCES and SOURCES[s].available(snap)]
+    if not present:  # e.g. no price or solar here: fall back to the weather (B-126)
+        fallback = o.get("fallback", ["temperature", "precipitation"]) or []
+        present = [s for s in fallback if s in SOURCES and SOURCES[s].available(snap)]
     if not present:
         return False
     total = sum(SOURCES[s].weight for s in present)

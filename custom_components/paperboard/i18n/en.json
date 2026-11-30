@@ -159,7 +159,12 @@
     "solar": "SOLAR",
     "now": "now",
     "sunset": "sunset",
-    "sunrise": "sunrise"
+    "sunrise": "sunrise",
+    "temperature": "TEMP",
+    "temperature_caption": "{low} to {high}",
+    "precipitation": "RAIN",
+    "precipitation_caption": "{total} in total",
+    "no_rain": "no rain expected"
   },
   "sky": {
     "sun": "SUN",

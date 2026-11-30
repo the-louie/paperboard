@@ -159,7 +159,12 @@
     "solar": "SOL",
     "now": "nu",
     "sunset": "sol ned",
-    "sunrise": "upp"
+    "sunrise": "upp",
+    "temperature": "TEMP",
+    "temperature_caption": "{low} till {high}",
+    "precipitation": "REGN",
+    "precipitation_caption": "{total} totalt",
+    "no_rain": "inget regn väntas"
   },
   "sky": {
     "sun": "SOLEN",
