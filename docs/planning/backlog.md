@@ -245,7 +245,7 @@ Owner 2026-11-30 21:15: "do more testing on paperboard". HA runs 0.2.2; the repo
       Tests pin HA 2026.11.0; production runs 2026.11.3. Run the whole suite in a scratch venv on 2026.11.3. DoD: same pass count, or each difference explained.
 - [x] **B-129 · Live-states render matrix** · 3h · prio P1 · src: owner 2026-11-30 · NOWAIT
       Read (only) today's states and forecasts from the owner's HA; render every built-in layout for every panel profile in EN and SV with the repo code. DoD: no exception, every frame within the render budget, a contact sheet checked by eye.
-- [ ] **B-130 · Degradation fuzz** · 3h · prio P1 · src: owner 2026-11-30 · NOWAIT
+- [x] **B-130 · Degradation fuzz** · 3h · prio P1 · src: owner 2026-11-30 · NOWAIT
       For every layout and every role: entity missing, `unavailable`, `unknown`, non-numeric, extreme numbers, empty forecast. DoD: no exception in any combination; failures become tests.
 - [ ] **B-131 · Upgrade from 0.2.2** · 2h · prio P1 · src: owner 2026-11-30 · NOWAIT
       The config entry, subentries and options as 0.2.2 stored them on the owner's HA (read-only copy, tokens removed) load in the repo version. DoD: a test with that shape passes; no migration error.
