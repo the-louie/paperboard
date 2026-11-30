@@ -1,6 +1,6 @@
 # Backlog — paperboard
 
-Next ID: **B-119**
+Next ID: **B-120**
 
 **Sources:**
       Measured 18:05 on ha-host: a **warm** render takes **1,149 ms** (the max was 3,674 ms
@@ -189,6 +189,21 @@ optional swedish", "we need this in next version, it can be 0.2.0".
       or task.
 - [x] **B-116 · decision: release 0.2.0** · owner 2026-11-09: "0.1.2 was never pushed, merge it into 0.2.0"; bumped and tagged locally, owner pushes · 1h · prio P1 · needs: B-115 · src: owner
       Version bump and tag by Claude; push, release and HACS check by the owner.
+
+## Next — Chart data sources (goal: the charts are useful in a home without solar, a battery or an hourly electricity price)
+
+- [ ] **B-119 · Any data series as the base of a chart** · epic, split at grooming · prio P1 · src: owner 2026-11-30
+      Owner 2026-11-30: "allow different types of datasources for the different graphs, today it's
+      mostly solar/electricy priced graphs, but for people that doesn't have solar/batteries or pay a
+      flat price for the electricity we should allow for other data to be the base for the graphs.
+      like temperature, expected rain etc."
+      Today the shared time-axis charts are built for the `price` and solar forecast roles
+      (`docs/design/data-sources.md`). Wanted: each chart's series is chosen per layout from a set
+      of source types, at least: outdoor temperature (history + forecast), precipitation
+      (forecast/nowcast), and any numeric sensor's history; price and solar stay options. A home
+      that binds none of them still gets a sensible chart, or the area falls back cleanly.
+      To decide at grooming: the source types for the first cut, how a layout names its series,
+      config-flow UX, and defaults when price/solar are absent.
 
 ## Cross-cutting
 
