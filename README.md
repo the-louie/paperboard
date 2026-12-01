@@ -35,11 +35,11 @@ Seven layouts are bundled. Each is a YAML file, and you can write your own.
 
 | | |
 |---|---|
-| **Timeline** (`tidslinjen`) — now, expected solar and price on one 24-hour axis, six days, energy | **Newspaper** (`tidningen`) — a newspaper page with a written headline; warning days invert |
+| **Timeline** (`tidslinjen`) — now, expected solar and price on one 24-hour axis, six days, energy | **Newspaper** (`tidningen`) — a newspaper page with a written headline, the temperature and rain forecast; warning days invert |
 | ![](docs/images/tidslinjen.png) | ![](docs/images/tidningen.png) |
-| **Bento** (`bento`) — tiles with a black hero | **Board** (`tavlan`) — the morning board: hour by hour with price |
+| **Bento** (`bento`) — tiles with a black hero; temperature and rain forecast | **Board** (`tavlan`) — the morning board: hour by hour with price |
 | ![](docs/images/bento.png) | ![](docs/images/tavlan.png) |
-| **TRMNL** (`trmnl`) — TRMNL's own visual language | **Almanac** (`almanackan`) — calendar first: the week with weather and events |
+| **TRMNL** (`trmnl`) — TRMNL's own visual language; weather, forecast and home | **Almanac** (`almanackan`) — calendar first: the week with weather and events |
 | ![](docs/images/trmnl.png) | ![](docs/images/almanackan.png) |
 | **Energy** (`energi`) — energy flow, price and expected solar stacked on one axis | **The same Timeline in a house with no entities at all** |
 | ![](docs/images/energi.png) | ![](docs/images/empty_house.png) |

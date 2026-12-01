@@ -15,6 +15,13 @@ All notable changes to this project are documented here. The format follows
   the old behaviour of leaving the area out.
 - `past_hours` on the timeline starts the axis before now, for sensor history.
 
+### Changed
+- Three bundled layouts are now weather layouts: **Newspaper** (`tidningen`), **Bento**
+  (`bento`) and **TRMNL** (`trmnl`) chart the forecast temperature and rain instead of price
+  and solar, and show today's measured rain. Newspaper shows the calendar where the energy
+  rows were. **Energy**, **Timeline**, **Board** and **Almanac** are unchanged. To keep the
+  old price chart, copy the 0.2.2 layout file into `paperboard/` under your config folder.
+
 ### Fixed
 - No "Referenced entities … are missing" warning at Home Assistant start when the weather
   entity has not loaded yet.

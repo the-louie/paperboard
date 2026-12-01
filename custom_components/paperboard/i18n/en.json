@@ -191,7 +191,7 @@
   },
   "section": {
     "weather": "Weather",
-    "power_and_sun": "Power & sun",
+    "forecast": "Forecast", "power_and_sun": "Power & sun",
     "home": "Home",
     "home_caps": "HOME",
     "indoor_caps": "INDOOR"
