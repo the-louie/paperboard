@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- On panels smaller than 800×480 (Playdate 400×240, Inkplate 6, the 5.8" Waveshare) small
+  text uses Inter at its true size instead of a pixel font that cannot shrink below 12 px, so
+  labels no longer get cut off and rows no longer overlap.
+
 ## [0.3.0] - 2026-12-01
 
 ### Added

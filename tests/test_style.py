@@ -58,3 +58,14 @@ def test_semibold_offset_is_one_font_pixel():
     svg = Svg(100, 100)
     svg.text(10, 10, "x", Theme(scale_factor=3).text("s"))
     assert 'x="10"' in str(svg) and 'x="13"' in str(svg)
+
+
+def test_small_text_switches_to_inter_below_the_smallest_pixel_font():
+    """B-136: on a 400x240 panel (scale 0.5) pixel text cannot shrink, so it is Inter."""
+    small = Theme(scale_factor=0.5)
+    assert small.text("xs").family == "Inter" and small.text("xs").size == 8  # floor
+    assert small.text("m").family == "Inter" and small.text("m").size == 10
+    assert small.text("s", bold=True).weight == 700
+    # 792x528 (scale 0.99) is within 10 % of 12 px: it keeps the pixel font.
+    assert Theme(scale_factor=0.99).text("xs").family == "TRMNL12"
+    assert Theme().text("xs").family == "TRMNL12"

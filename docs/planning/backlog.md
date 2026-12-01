@@ -1,6 +1,6 @@
 # Backlog — paperboard
 
-Next ID: **B-138**
+Next ID: **B-139**
 
 **Sources:**
       Measured 18:05 on ha-host: a **warm** render takes **1,149 ms** (the max was 3,674 ms
@@ -255,8 +255,10 @@ Owner 2026-11-30 21:15: "do more testing on paperboard". HA runs 0.2.2; the repo
       Coverage report (scratch venv); tests for the largest untested branches in the request paths. DoD: report in the sprint notes, new tests pass.
 - [x] **B-135 · Pixel fonts scale by whole multiples on big panels** · 1h · prio P1 · src: B-129
       The code picked the nearest native size (max 21 px), so on a 3.1x panel every pixel-font label was 45 % of its intended size; layout-schema.md says integer upscaling. Fixed: `style.pixel_size`, semibold offset of one font pixel. Only the TRMNL X golden changed.
-- [ ] **B-136 · Text overflow on panels smaller than 800x480** · 2h · prio P3 · src: B-129
-      Playdate (400x240): pixel fonts cannot go below 12 px, so at scale 0.5 labels truncate ("Vi…"), the chart's sunset label is clipped and energy rows overlap. Options: Inter below the smallest pixel size, or drop rows that do not fit. **Owner 2026-12-01: "a" → Inter below the smallest pixel size.**
+- [ ] **B-138 · Bento's forecast row clips the low temperatures on a 400x240 panel** · 1h · prio P3 · src: B-136
+      Playdate only: the bottom row is too short for icon + high + low at scale 0.5; the font is not the cause.
+- [x] **B-136 · Text overflow on panels smaller than 800x480** · 2h · prio P3 · src: B-129
+      Playdate (400x240): pixel fonts cannot go below 12 px, so at scale 0.5 labels truncate ("Vi…"), the chart's sunset label is clipped and energy rows overlap. Options: Inter below the smallest pixel size, or drop rows that do not fit. **Owner 2026-12-01: "a" → Inter below the smallest pixel size.** Done 2026-12-01: `Theme.text` uses Inter (≥ 8 px) when the pixel size would be under 10.8 px; 792x528 stays pixel. Checked by eye on Playdate, Inkplate 6 and Waveshare 5.8 for all 7 layouts. Left: on Playdate, Bento's forecast row clips the low temperatures (row height, not font) → B-138.
 - [x] **B-137 · History series missed the newest point** · 1h · prio P1 · src: B-133
       The state-change re-read ran before the recorder committed the change (commit interval 1–5 s), so the latest value appeared only at the next 10-min read. Now appended from the event; the 10-min read still reloads the window.
 - [x] **B-134 · Release checklist** · 1h · prio P1 · src: B-128..B-133 · NOWAIT
