@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-01
+
 ### Added
 - Timeline charts can show the weather forecast's temperature (`temperature`) and
   precipitation (`precipitation`), and the history of any numeric sensor (`history`, bound
@@ -136,6 +138,7 @@ First public version.
 - Widget spacing scales on large panels such as the TRMNL X.
 
 [Unreleased]: https://github.com/the-louie/paperboard/compare/v0.2.2...HEAD
+[0.3.0]: https://github.com/the-louie/paperboard/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/the-louie/paperboard/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/the-louie/paperboard/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/the-louie/paperboard/compare/v0.1.1...v0.2.0
