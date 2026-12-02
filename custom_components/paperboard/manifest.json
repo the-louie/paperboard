@@ -1,6 +1,9 @@
 {
   "domain": "paperboard",
   "name": "Paperboard",
+  "after_dependencies": [
+    "recorder"
+  ],
   "categories": [
     "diy_makers"
   ],
