@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-04
+
 ### Fixed
 - On panels smaller than 800×480 (Playdate 400×240, Inkplate 6, the 5.8" Waveshare) small
   text uses Inter at its true size instead of a pixel font that cannot shrink below 12 px, so
@@ -142,7 +144,8 @@ First public version.
   actually given to the device, so night schedules no longer trigger it.
 - Widget spacing scales on large panels such as the TRMNL X.
 
-[Unreleased]: https://github.com/the-louie/paperboard/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/the-louie/paperboard/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/the-louie/paperboard/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/the-louie/paperboard/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/the-louie/paperboard/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/the-louie/paperboard/compare/v0.2.0...v0.2.1
