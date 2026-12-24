@@ -52,14 +52,17 @@ in files and settings; it is the same in every language. Want your language? See
 
 ## Install
 
-1. In HACS, search for **Paperboard** and download it. It needs Home Assistant **2026.3** or
-   newer.
+1. Paperboard needs Home Assistant **2026.3** or newer. This button opens it in your Home
+   Assistant, where you install it:
 
-   [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=the-louie&repository=paperboard&category=integration)
+   [![Open Paperboard in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=the-louie&repository=paperboard&category=integration)
 
-   If it does not show up yet, add `https://github.com/the-louie/paperboard` as a custom
-   repository (HACS → ⋮ → **Custom repositories**, category *Integration*) and download it
-   from there.
+   - **Home Assistant 2026.12 or newer:** the store is built in and called **Marketplace**
+     (Settings → Marketplace). The first time, it shows a warning about community
+     integrations that you accept before you can install. You need no GitHub account.
+   - **Home Assistant 2026.3 to 2026.11:** install [HACS](https://hacs.xyz/) first. If
+     Paperboard is not in its list, add `https://github.com/the-louie/paperboard` as a custom
+     repository (HACS → ⋮ → **Custom repositories**, category *Integration*).
 2. Restart Home Assistant, then go to **Settings → Devices & services → Add integration →
    Paperboard**.
    - Give the **base URL** your devices use to reach Home Assistant.
