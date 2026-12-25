@@ -1,5 +1,7 @@
 # Backlog — done log (what was done, newest first)
 
+- 2026-12-25 · Answered `/api/setup/`, `/api/display/` and `/api/log/` as well, so TRMNL firmware up to 1.6.9 can pair. · evidence: Sprint 08 T-01, `tests/test_setup_view.py`; emulated 1.5.1, 1.5.12, 1.6.9, 1.6.10 and 1.8.23 paired against a real Home Assistant 2026.12.2, 1.5.12 failed there with 0.4.1 · (was B-139 "Issue #8: pairing fails with firmware 1.5.12")
+- 2026-12-25 · Put the low temperature beside the high in low forecast rows. · evidence: Sprint 08 T-02, `tests/test_daily.py`, 224 frames compared; differs: Tidningen and Bento were cut off on larger panels too, 37 frames changed, 800x480 none · (was B-138 "Bento's forecast row clips the low temperatures on a 400x240 panel")
 - 2026-12-01 · Used Inter for text below the smallest pixel size on panels under 800x480; checked by eye on 3 panels and 7 layouts. · evidence: cf6e210; differs: the clipped forecast row in Bento is left as B-138 · (was B-136 "Text overflow on panels smaller than 800x480")
 - 2026-11-30 · Appended the newest history point from the state-change event instead of waiting for the recorder commit. · evidence: cd347a7 · (was B-137 "History series missed the newest point")
 - 2026-11-30 · Scaled pixel fonts by whole multiples on big panels; only the TRMNL X golden changed. · evidence: f4f88cf · (was B-135 "Pixel fonts scale by whole multiples on big panels")

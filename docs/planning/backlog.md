@@ -2,7 +2,7 @@
 
 Open work only. Finished and dropped rows are in [backlog-done.md](backlog-done.md).
 
-Next ID: **B-139**
+Next ID: **B-142**
 
 **Sources:**
       Measured 18:05 on ha-host: a **warm** render takes **1,149 ms** (the max was 3,674 ms
@@ -36,10 +36,14 @@ This is the first refinement pass of the 6-phase plan (R §phases).
 - [ ] **B-072 · Upstream offer to cryptomilk** · 1h · prio P3 · needs: B-071 · src: R §build new
       Claude drafts an issue offering the device-API views; the owner posts it.
 
-## Next — Pre-release testing (goal: the repo version is proven on the owner's real data and HA version before the owner releases it)
+## Next version after 0.4.2
 
-- [ ] **B-138 · Bento's forecast row clips the low temperatures on a 400x240 panel** · 1h · prio P3 · src: B-136
-      Playdate only: the bottom row is too short for icon + high + low at scale 0.5; the font is not the cause.
+- [ ] **B-140 · A panel without a key keeps its Wi-Fi** · 2h · prio P2 · src: review of 0.4.2
+      `/api/display` answers JSON 500 also when `Access-Token` is empty; older firmware then clears its
+      Wi-Fi. That happens when setup times out or gets an HTTP 5xx. Answer 202 for an empty token, after
+      reading what 1.5.12 to 1.8.23 do with it. A wrong key keeps the 500.
+- [ ] **B-141 · Wind and rain warnings outside a low forecast row** · 1h · prio P3 · src: review of 0.4.2
+      In a low row (Bento at 400x240) the "20 mm" note is drawn below the row, in paper colour.
 
 ## Cross-cutting
 

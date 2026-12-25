@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-25
+
+### Fixed
+- Pairing works with TRMNL firmware 1.6.9 and older. That firmware asks for `/api/setup/` with a
+  slash at the end (up to 1.5.1 also `/api/display/`) and got a 404; the device then forgot its
+  Wi-Fi and started over. Both forms are answered now (#8).
+- The lowest temperature in the daily forecast is no longer cut off where the row is low, for
+  example Bento at 400x240 and 1280x720 or Tidningen at 1024x758. It stands beside the highest
+  there. 800x480 looks the same as before.
+
+### Changed
+- The README describes installing through Home Assistant's Marketplace (2026.12), and through
+  HACS on older versions.
+
 ## [0.4.1] - 2026-12-14
 
 ### Fixed
@@ -177,7 +191,8 @@ First public version.
   actually given to the device, so night schedules no longer trigger it.
 - Widget spacing scales on large panels such as the TRMNL X.
 
-[Unreleased]: https://github.com/the-louie/paperboard/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/the-louie/paperboard/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/the-louie/paperboard/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/the-louie/paperboard/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/the-louie/paperboard/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/the-louie/paperboard/compare/v0.3.0...v0.3.1
