@@ -42,6 +42,13 @@ def daily(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, theme: Theme, da
     cw = r.w / len(items)
     icon = min(p(48.0), cw * 0.6, r.h * 0.32)
     icon = 24.0 * max(1, round(icon / 24)) if icon >= 24 else icon
+    ty = r.y + p(26) + icon + p(22)
+    bold, plain = theme.text("m", bold=True), theme.text("s")
+    temps = [tuple(fmt.with_unit(item.get(key), "°", 0, snap.lang)
+                   for key in ("temperature", "templow")) for item in items]
+    widths = [measure.width(high, bold) + p(8) + measure.width(low, plain) for high, low in temps]
+    # A low row: a second line would be cut off, so high and low stand side by side.
+    one_line = ty + p(18) > r.y + r.h + p(4) and max(widths) <= cw
     for i, item in enumerate(items):
         x = r.x + i * cw
         when = _when(item, snap)
@@ -60,11 +67,13 @@ def daily(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, theme: Theme, da
         cx = x + cw / 2
         svg.text(cx, r.y + p(18), name, theme.text("s", bold=True), "middle", ink)
         weather_icon(svg, item.get("condition"), cx - icon / 2, r.y + p(26), icon, ink)
-        ty = r.y + p(26) + icon + p(22)
-        svg.text(cx, ty, fmt.with_unit(item.get("temperature"), "°", 0, snap.lang),
-                 theme.text("m", bold=True), "middle", ink)
-        svg.text(cx, ty + p(18), fmt.with_unit(item.get("templow"), "°", 0, snap.lang),
-                 theme.text("s"), "middle", ink)
+        high, low = temps[i]
+        if one_line:
+            svg.text(cx - widths[i] / 2, ty, high, bold, "start", ink)
+            svg.text(cx + widths[i] / 2, ty, low, plain, "end", ink)
+        else:
+            svg.text(cx, ty, high, bold, "middle", ink)
+            svg.text(cx, ty + p(18), low, plain, "middle", ink)
         notes = []
         if warn_rain:
             notes.append(f"{fmt.number(rain, 0, snap.lang)} mm")
