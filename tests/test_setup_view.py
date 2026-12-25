@@ -3,6 +3,7 @@
 import time
 from unittest.mock import patch
 
+import pytest
 from homeassistant.core import HomeAssistant
 
 from custom_components.paperboard.fonts import FONT_DIR
@@ -23,6 +24,35 @@ async def test_setup_closed_by_default(hass: HomeAssistant, hub_entry,
     dev = FakeTrmnl(await hass_client_no_auth())
     assert (await dev.setup())["status"] == 404
     assert dev.api_key is None
+
+
+@pytest.mark.parametrize("version", ["1.5.1", "1.5.12", "1.6.9", "1.6.10", "1.8.23"])
+async def test_every_firmware_can_pair_and_poll(hass: HomeAssistant, hub_entry,
+                                                hass_client_no_auth, version) -> None:
+    """Older firmware asks for /api/setup/ and /api/display/ (issue #8). A 404 there made it go on
+    without a key, and the answer to that made it forget its Wi-Fi."""
+    hub_entry.runtime_data.screens["screen1"].set_frame(render(SVG, PanelProfile(), FONT_DIR))
+    dev = FakeTrmnl(await hass_client_no_auth(), fw_version=version)
+    assert (await dev.setup())["status"] == 404  # window closed: a JSON answer, not HTTP 404
+    await _press_pair(hass)
+    assert (await dev.setup())["status"] == 200
+    assert (await dev.display())["status"] == 0
+    assert await dev.log("hello") == 204
+
+
+@pytest.mark.parametrize(("method", "path", "status"), [
+    ("get", "/api/setup", 200), ("get", "/api/display", 200), ("post", "/api/log", 403)])
+async def test_a_slash_at_the_end_changes_nothing(hass: HomeAssistant, hub_entry,
+                                                  hass_client_no_auth, method, path,
+                                                  status) -> None:
+    client = await hass_client_no_auth()
+    answers = []
+    for url in (path, path + "/"):
+        resp = await getattr(client, method)(url, headers={"ID": "02:00:00:00:00:cc"},
+                                             allow_redirects=False)
+        answers.append((resp.status, await resp.text()))
+    assert answers[0] == answers[1]
+    assert answers[0][0] == status
 
 
 async def test_pairing_window_pairs_once(hass: HomeAssistant, hub_entry,

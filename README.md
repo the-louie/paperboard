@@ -91,6 +91,8 @@ short version:
    follows the model the device reports, from 58 TRMNL models, Kindles and BYOD panels.
 3. **Pair:** press the screen's **Pair device** button. You then have **5 minutes**.
    - On the device's setup portal, choose **Custom server** and enter the base URL.
+   - If the device already says that pairing is closed, restart it after pressing the button: it
+     sleeps for 15 minutes before it asks again.
    - Pairing only works from your local network, never through the cloud URL or through a
      proxy on behalf of a caller outside it.
    - After a factory reset, press **Pair device** again: a MAC address proves nothing, so a

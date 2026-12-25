@@ -219,6 +219,7 @@ class SetupView(HomeAssistantView):
     """GET /api/setup: pairs a device, but only inside the window (docs/design/device-api.md)."""
 
     url = "/api/setup"
+    extra_urls = ("/api/setup/",)  # firmware up to 1.6.9 (issue #8)
     name = "api:paperboard:setup"
     requires_auth = False
 
@@ -300,6 +301,7 @@ class DisplayView(HomeAssistantView):
     """GET /api/display: authenticated poll -> current image and refresh rate."""
 
     url = "/api/display"
+    extra_urls = ("/api/display/",)  # firmware up to 1.5.1
     name = "api:paperboard:display"
     requires_auth = False
 
@@ -320,7 +322,8 @@ class DisplayView(HomeAssistantView):
                                  "at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
             _count_rejected(self.hass, hub, mac, request)
             # JSON status 500 without reset_firmware: the firmware drops its key and re-runs
-            # setup (which only succeeds inside a pairing window). Never a full reset.
+            # setup (which only succeeds inside a pairing window). Firmware 1.5.12 to 1.8.17, at
+            # least, also clears its Wi-Fi and server address (B-140).
             return _json({"status": 500, "message": "Unknown device, re-running setup"})
 
         screen.telemetry = {h: request.headers[h] for h in TELEMETRY_HEADERS
@@ -372,6 +375,7 @@ class LogView(HomeAssistantView):
     """POST /api/log: keep the device's recent log lines for diagnostics."""
 
     url = "/api/log"
+    extra_urls = ("/api/log/",)
     name = "api:paperboard:log"
     requires_auth = False
 

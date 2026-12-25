@@ -4,6 +4,9 @@ Header set and behaviour from usetrmnl/firmware 5246feb (1.8.19) per the researc
 the owner's device as seen on byos-host (T-04): a single 307/308 redirect is followed, a 302 is
 a failure, gzip is refused, and ID/Access-Token go to the image URL only on the same origin.
 
+Paths: firmware up to 1.6.9 asks for /api/setup/ and up to 1.5.1 also for /api/display/ (read in
+the source of every tag from 1.4.6, 2026-12-25); /api/log never had the slash.
+
 Library use (tests): FakeTrmnl(session, base="") where session has aiohttp-style
 get()/post() (aiohttp.ClientSession or HA's test client).
 CLI: python scripts/fake_trmnl.py http://host:port [--mac AA:..] [--key KEY]
@@ -38,10 +41,14 @@ class FakeTrmnl:
     refresh_rate: str = "900"
     cached: list[str] = field(default_factory=list)
     last_image: bytes = b""
+    fw_version: str = FW_VERSION
     _relative: bool = False
 
+    def _slash(self, last_with_slash: tuple[int, int, int]) -> str:
+        return "/" if tuple(map(int, self.fw_version.split("."))) <= last_with_slash else ""
+
     def _common(self) -> dict[str, str]:
-        return {"ID": self.mac, "Content-Type": "application/json", "FW-Version": FW_VERSION,
+        return {"ID": self.mac, "Content-Type": "application/json", "FW-Version": self.fw_version,
                 "Model": MODEL, "Width": "800", "Height": "480", "RSSI": self.rssi,
                 "Accept-Encoding": "identity"}
 
@@ -67,7 +74,8 @@ class FakeTrmnl:
         raise FirmwareError("second redirect")
 
     async def setup(self) -> dict[str, Any]:
-        status, _, body = await self._get(f"{self.base}/api/setup", self._common())
+        status, _, body = await self._get(f"{self.base}/api/setup{self._slash((1, 6, 9))}",
+                                          self._common())
         data = json.loads(body)
         if status != 200 or data.get("status") != 200:
             return data
@@ -75,7 +83,8 @@ class FakeTrmnl:
         return data
 
     async def display(self) -> dict[str, Any]:
-        _, _, body = await self._get(f"{self.base}/api/display", self.display_headers())
+        _, _, body = await self._get(f"{self.base}/api/display{self._slash((1, 5, 1))}",
+                                     self.display_headers())
         data = json.loads(body)
         if data.get("status") == 500:
             self.api_key = None  # firmware drops its key and re-runs setup
@@ -93,7 +102,7 @@ class FakeTrmnl:
 
     async def log(self, message: str) -> int:
         payload = {"logs": [{"created_at": 0, "id": 1, "message": message,
-                             "firmware_version": FW_VERSION, "battery_voltage": self.battery_v,
+                             "firmware_version": self.fw_version, "battery_voltage": self.battery_v,
                              "wifi_signal": int(self.rssi), "level": "info"}]}
         headers = {"ID": self.mac, "Access-Token": self.api_key or "", "Accept": "*/*",
                    "Content-Type": "application/json", "Accept-Encoding": "identity"}

@@ -48,5 +48,6 @@ async def test_core_has_no_conflicting_routes(hass: HomeAssistant) -> None:
     assert await async_setup_component(hass, "http", {})
     assert await async_setup_component(hass, "api", {})
     paths = {r.resource.canonical for r in hass.http.app.router.routes() if r.resource}
-    for path in ("/api/setup", "/api/display", "/api/log"):
+    for path in ("/api/setup", "/api/setup/", "/api/display", "/api/display/", "/api/log",
+                 "/api/log/"):
         assert path not in paths, path

@@ -73,12 +73,20 @@ Sources: research notes (firmware `5246feb`, 1.8.19) and the owner's working trm
 
 - **Setup:** `GET <base>/api/setup` is sent **only while the device has no API key**. It sends
   `ID` (MAC), `FW-Version`, `Model`, `Width`, `Height` and `RSSI`, and **no Access-Token**.
+  - Firmware up to 1.6.9 asks for `/api/setup/`, and up to 1.5.1 also for `/api/display/`, with
+    a slash at the end; `/api/log` never has it (read in the source of every tag from 1.4.6,
+    2026-12-25). Both forms are registered (issue #8).
+  - An HTTP error here, 404 included, makes that firmware go on to `/api/display` without a key.
+    Our JSON 500 there makes it clear its Wi-Fi too, not only its key. So setup always answers
+    HTTP 200 with the status in the JSON.
 - **Setup response:** the JSON `status` must be **200**, or setup fails and the device retries.
   On 200 it stores `api_key` and `friendly_id`, then fetches `image_url`.
   - Older firmware insists on a **1-bit BMP** setup image of exactly 48 062 bytes (800×480).
     trmnl-service serves a BMP from setup for every firmware version.
 - **`/api/display` with JSON `status: 500`:** the firmware drops its key, polls again soon and
   **re-runs setup**. trmnl-service relies on this for bad tokens (comment at `server.py:286`).
+  - In the source of 1.5.12, 1.6.9, 1.8.10 and 1.8.17 it also clears the Wi-Fi and the server
+    address, so the device returns to its setup portal (B-140).
   - The hosted TRMNL returns 500 + `reset_firmware: true` instead. That is a full reset;
     **never send `reset_firmware`**.
 - **JSON `status: 202`:** "not registered", fast-poll, no re-setup.
