@@ -153,9 +153,9 @@ class ScreenRenderer:
     @callback
     def _checkin(self) -> None:
         """With profile 'auto', adopt the panel the device says it is (first poll, swaps)."""
-        if not self.auto_profile:
-            return
         t = self.screen.telemetry
+        if not self.auto_profile or not t:  # nothing said yet: another panel was just paired
+            return
         prof = resolve_profile(t.get("Model"), to_int(t.get("Width")), to_int(t.get("Height")))
         wanted = PanelProfile(prof.width, prof.height, prof.bit_depth, prof.byte_limit,
                               (prof.rotation + self.rotation) % 360)

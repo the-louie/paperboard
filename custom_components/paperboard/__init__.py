@@ -188,7 +188,8 @@ async def _async_reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 async def async_unload_entry(hass: HomeAssistant, entry: PaperboardConfigEntry) -> bool:
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-    await entry.runtime_data.devices.async_flush()
+    devices = entry.runtime_data.devices
+    await (devices.async_close() if unloaded else devices.async_flush())
     # A reload starts a fresh worker on its first render. Off the loop: shutdown waits.
     await hass.async_add_executor_job(WORKER.shutdown)
     return unloaded

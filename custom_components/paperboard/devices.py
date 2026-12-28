@@ -60,6 +60,7 @@ class DeviceStore:
         # screen subentry_id -> {"panel": friendly ID, "values": headers of its last poll}. With
         # the panel's ID, because an older release pairs another panel without touching this.
         self._telemetry: dict[str, dict[str, Any]] = {}
+        self._closed = False
 
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
@@ -73,6 +74,8 @@ class DeviceStore:
         # One MAC belongs to one screen: re-pairing elsewhere unbinds it here.
         for sid in [s for s, d in self.devices.items() if d.mac == device.mac]:
             del self.devices[sid]
+            if sid != screen_id:
+                self._telemetry.pop(sid, None)  # else back if the panel returns there
         self.devices[screen_id] = device
         self._save(1)
 
@@ -107,12 +110,20 @@ class DeviceStore:
             self._save(1)
 
     async def async_flush(self) -> None:
-        """Write now. Called on unload: a reload must never lose a pairing made just before it
-        (the delayed save would otherwise still be pending when the new store loads)."""
+        """Write now."""
         await self._store.async_save(self._data())
         await self._telemetry_store.async_save(self._telemetry)
 
+    async def async_close(self) -> None:
+        """The last write, on unload: a reload must never lose a pairing made just before it (the
+        delayed save would otherwise still be pending when the new store loads). A poll that is
+        still being answered saves nothing after this: it would undo a pairing made since."""
+        self._closed = True
+        await self.async_flush()
+
     def _save(self, delay: int) -> None:
+        if self._closed:
+            return
         self._store.async_delay_save(self._data, delay)
         self._telemetry_store.async_delay_save(lambda: self._telemetry, delay)
 

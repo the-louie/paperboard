@@ -247,6 +247,10 @@ class SetupView(HomeAssistantView):
         previous = hub.devices.devices.get(hub.devices.screen_for_mac(mac) or "")
         device = new_device(mac)
         hub.devices.bind(screen.subentry_id, device)
+        for sid, other in hub.screens.items():  # the panel may have moved here from another one
+            if other.telemetry != (values := hub.devices.telemetry(sid)):
+                other.telemetry = values
+                async_dispatcher_send(self.hass, SIGNAL_CHECKIN.format(sid))
         hub.close_pairing()
         ir.async_delete_issue(self.hass, DOMAIN, f"repair_wanted_{screen.subentry_id}")
         ir.async_delete_issue(self.hass, DOMAIN, "unknown_device")

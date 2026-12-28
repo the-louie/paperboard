@@ -1,5 +1,6 @@
 """What the panel said in its last poll outlives a restart: battery in the footer, its size (#9)."""
 
+import asyncio
 from unittest.mock import patch
 
 import pytest
@@ -214,6 +215,9 @@ async def test_values_follow_the_panel_not_the_screen(hass: HomeAssistant) -> No
     store.record_telemetry("one", GOOD)
     store.bind("two", new_device(b))  # that panel moves to another screen
     assert store.telemetry("one") == store.telemetry("two") == {}
+    store.bind("one", new_device(b))  # and back: what it said there long ago is old
+    assert store.telemetry("one") == {}
+    store.bind("two", new_device(b))
     store.record_telemetry("nobody", GOOD)  # a screen without a panel keeps nothing
     assert store.telemetry("nobody") == {}
     store.record_telemetry("two", GOOD)
@@ -240,3 +244,72 @@ async def test_first_picture_after_a_restart_has_the_panels_size(
     await _restart(hass, entry)
     png = entry.runtime_data.screens["screen1"].frame.png
     assert (int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")) == (1872, 1404)
+
+
+async def test_another_panel_does_not_show_the_first_ones_battery(
+        hass: HomeAssistant, hub_entry, hass_client_no_auth) -> None:
+    client = await hass_client_no_auth()
+    await (await _paired(hass, client, battery_v="3.95")).display()
+    assert _battery(hub_entry) == 70
+    await _paired(hass, client, mac="02:00:00:00:00:0B")
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert _battery(hub_entry) is None
+    assert hass.states.get("sensor.hallen_battery").state == "unknown"
+
+
+async def test_the_same_panel_paired_again_keeps_its_battery(
+        hass: HomeAssistant, hub_entry, hass_client_no_auth) -> None:
+    client = await hass_client_no_auth()
+    await (await _paired(hass, client, battery_v="3.95")).display()
+    await _paired(hass, client)
+    assert _battery(hub_entry) == 70
+
+
+async def test_an_automatic_screen_keeps_its_size_until_the_new_panel_polls(
+        hass: HomeAssistant, hass_client_no_auth) -> None:
+    entry = await _auto_entry(hass)
+    client = await hass_client_no_auth()
+    with patch.object(fake_trmnl, "MODEL", "v2"):
+        await (await _paired(hass, client)).display()
+        await hass.async_block_till_done(wait_background_tasks=True)
+        await _paired(hass, client, mac="02:00:00:00:00:0B")
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert entry.runtime_data.renderers["screen1"].profile.width == 1872
+
+
+async def test_a_poll_during_a_reload_does_not_undo_a_pairing(
+        hass: HomeAssistant, freezer: FrozenDateTimeFactory, hub_entry, hass_client_no_auth,
+        hass_storage) -> None:
+    client = await hass_client_no_auth()
+    dev = await _paired(hass, client)
+    new = {}
+
+    async def step(_self):
+        """The button's picture takes so long that a reload and a pairing get in between."""
+        await _restart(hass, hub_entry)
+        new["key"] = (await _paired(hass, client, mac="02:00:00:00:00:0B")).api_key
+        await hub_entry.runtime_data.devices.async_flush()
+
+    with patch.object(ScreenRenderer, "async_step", step):
+        await client.get("/api/display", headers=dev.display_headers()
+                         | {"Update-Source": "button"})
+    freezer.tick(CHECKIN_SAVE_DELAY + 1)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    saved = hass_storage[f"paperboard.{hub_entry.entry_id}.devices"]["data"]["screen1"]
+    assert saved["api_key"] == new["key"]
+
+
+async def test_an_odd_byte_in_a_poll_does_not_stop_the_saving(
+        hass: HomeAssistant, hub_entry, hass_client_no_auth, hass_storage) -> None:
+    client = await hass_client_no_auth()
+    dev = await _paired(hass, client, battery_v="3.95")
+    lines = [f"{k}: {v}".encode() for k, v in dev.display_headers().items() if k != "FW-Version"]
+    reader, writer = await asyncio.open_connection("127.0.0.1", client.server.port)
+    writer.write(b"\r\n".join([b"GET /api/display HTTP/1.1", b"Host: test", b"Connection: close",
+                               b"FW-Version: 1\xff", *lines, b"", b""]))
+    assert b" 200 " in (await reader.read()).split(b"\r\n")[0]
+    writer.close()
+    await hub_entry.runtime_data.devices.async_flush()
+    kept = hass_storage[f"paperboard.{hub_entry.entry_id}.telemetry"]["data"]["screen1"]
+    assert kept["values"]["FW-Version"] == "1?" and kept["values"]["Battery-Voltage"] == "3.95"

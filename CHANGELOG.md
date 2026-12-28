@@ -9,6 +9,9 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 - After a change of the currency or the area in Home Assistant's Nord Pool integration, no prices from
   before the change are shown. In 0.4.4 a day that couldn't be fetched kept its old prices.
+- When another panel is paired to a screen, the first one's battery value is gone at once. It stayed
+  until the new panel's first poll, or on the screen the panel moved from until a restart.
+- A pairing made right after a reload can't be undone by a button press that was still being answered.
 
 ## [0.4.4] - 2026-12-28
 
