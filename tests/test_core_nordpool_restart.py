@@ -42,7 +42,7 @@ class NordPool:
             async_unload_entry=self._unload))
         mock_platform(hass, "nordpool.config_flow")
         mock_platform(hass, "nordpool.sensor", MockPlatform(async_setup_entry=self._sensors))
-        self.entry = MockConfigEntry(domain="nordpool", data={"currency": "SEK"})
+        self.entry = MockConfigEntry(domain="nordpool", data={"currency": "SEK", "areas": ["SE3"]})
         self.entry.add_to_hass(hass)
         self.entity = er.async_get(hass).async_get_or_create(
             "sensor", "nordpool", "SE3-current", config_entry=self.entry).entity_id
@@ -73,6 +73,8 @@ class NordPool:
         day = call.data["date"]
         if isinstance(odd := self.odd.get(day), Exception):
             raise odd
+        if callable(odd):
+            return await odd()
         if odd is not None:
             return odd
         return {"SE3": [{"start": f"{day}T00:00:00+00:00", "end": f"{day}T01:00:00+00:00",
@@ -205,3 +207,63 @@ async def test_prices_that_are_over_are_dropped_when_nordpool_is_gone(
     nordpool.down = False
     await provider.async_refresh()
     assert _days(provider.series()) == [DAY_AFTER, "2026-12-31"]
+
+
+def _rows(day: str, price: float = 500.0) -> list[dict]:
+    return [{"start": f"{day}T00:00:00+00:00", "end": f"{day}T01:00:00+00:00", "price": price}]
+
+
+@pytest.mark.parametrize("change", [{"currency": "EUR"}, {"areas": ["FI"]}], ids=str)
+@pytest.mark.parametrize("failed", [TODAY, TOMORROW])
+async def test_prices_from_before_a_change_of_settings_are_dropped(
+        hass: HomeAssistant, nordpool: NordPool, provider: PriceProvider, change, failed) -> None:
+    await provider.async_refresh()
+    entry = nordpool.entry
+    hass.config_entries.async_update_entry(entry, data={**entry.data, **change})
+    other = TOMORROW if failed == TODAY else TODAY
+    nordpool.odd = {failed: HomeAssistantError("refused"),
+                    other: {entry.data["areas"][0]: _rows(other, 70.0)}}
+    await provider.async_refresh()
+    series = provider.series()
+    assert _days(series) == [other] and series.points[0].value == 0.07
+    assert series.unit.startswith(entry.data["currency"])
+
+
+async def test_an_answer_asked_for_before_a_change_of_settings_is_not_kept(
+        hass: HomeAssistant, nordpool: NordPool, provider: PriceProvider) -> None:
+    entry = nordpool.entry
+
+    async def changed_meanwhile():
+        hass.config_entries.async_update_entry(entry, data={"currency": "EUR", "areas": ["SE3"]})
+        return {"SE3": _rows(TODAY)}
+
+    nordpool.odd = {TODAY: changed_meanwhile}
+    await provider.async_refresh()
+    assert provider.series().points == ()
+    nordpool.odd = {}
+    await provider.async_refresh()
+    assert _days(provider.series()) == [TODAY, TOMORROW]
+    assert provider.series().unit.startswith("EUR")
+
+
+async def test_a_slow_fetch_over_midnight_leaves_a_newer_one_alone(
+        freezer: FrozenDateTimeFactory, nordpool: NordPool, provider: PriceProvider) -> None:
+    async def slow():
+        nordpool.odd = {}
+        freezer.move_to(f"{TOMORROW}T00:00:30+00:00")
+        await provider.async_refresh()  # the newer one, done first
+        assert _days(provider.series()) == [TOMORROW, DAY_AFTER]
+        return {"SE3": _rows(TOMORROW)}
+
+    nordpool.odd = {TOMORROW: slow}
+    await provider.async_refresh()
+    assert _days(provider.series()) == [TOMORROW, DAY_AFTER]
+
+
+async def test_prices_keep_their_unit_when_the_entry_is_removed(
+        hass: HomeAssistant, nordpool: NordPool, provider: PriceProvider) -> None:
+    await provider.async_refresh()
+    before = provider.series()
+    assert await hass.config_entries.async_remove(nordpool.entry.entry_id)
+    await provider.async_refresh()
+    assert provider.series() == before and before.unit.startswith("SEK")

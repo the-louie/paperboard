@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- After a change of the currency or the area in Home Assistant's Nord Pool integration, no prices from
+  before the change are shown. In 0.4.4 a day that couldn't be fetched kept its old prices.
+
 ## [0.4.4] - 2026-12-28
 
 ### Fixed

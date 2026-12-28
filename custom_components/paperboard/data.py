@@ -115,6 +115,7 @@ class PriceProvider:
         self.hass, self.entity = hass, entity_id
         self._service_series: PriceSeries | None = None
         self._days: dict[dt.date, dict[str, list[dict[str, Any]]]] = {}  # area -> rows
+        self._settings: tuple[str, tuple[str, ...]] = ("", ())  # what _days was asked with
         self._core_entry: str | None = None
         if entity_id:
             entry = er.async_get(hass).async_get(entity_id)
@@ -138,9 +139,10 @@ class PriceProvider:
     async def async_refresh(self) -> None:
         if not self._core_entry or self._has_attr_prices():
             return
+        if (settings := self._read_settings()) != self._settings:
+            self._settings, self._days = settings, {}  # another currency's or area's prices
         today = dt_util.now().date()
-        days = (today, today + dt.timedelta(days=1))
-        for day in days:
+        for day in (today, today + dt.timedelta(days=1)):
             try:
                 resp = await self.hass.services.async_call(
                     "nordpool", "get_prices_for_date",
@@ -149,17 +151,26 @@ class PriceProvider:
             except (HomeAssistantError, ValueError, TimeoutError, ClientError) as err:
                 _LOGGER.debug("No Nord Pool prices for %s: %s", day, err)
                 continue
+            if self._read_settings() != settings:
+                return  # changed while we waited; Nord Pool reloads, and that fetches again
             # No answer, or an empty one: that day's prices from before are still the right ones.
             if any((resp or {}).values()):
                 self._days[day] = resp
-        self._days = {day: self._days[day] for day in days if day in self._days}
+        # Looked up again: midnight, and a newer fetch, may have passed while we waited.
+        today = dt_util.now().date()
+        self._days = {day: self._days[day] for day in sorted(self._days) if day >= today}
         merged: dict[str, list[dict[str, Any]]] = {}
         for areas in self._days.values():
             for area, rows in areas.items():
                 merged.setdefault(area, []).extend(rows or [])
+        self._service_series = from_service(merged, next(iter(merged), None), settings[0])
+
+    def _read_settings(self) -> tuple[str, tuple[str, ...]]:
+        """The Nord Pool entry's currency and areas; the last known ones when it is gone."""
         entry = self.hass.config_entries.async_get_entry(self._core_entry)
-        currency = str(entry.data.get("currency", "")) if entry is not None else ""
-        self._service_series = from_service(merged, next(iter(merged), None), currency)
+        if entry is None:
+            return self._settings
+        return str(entry.data.get("currency", "")), tuple(entry.data.get("areas") or ())
 
     @callback
     def async_start(self) -> callback:
