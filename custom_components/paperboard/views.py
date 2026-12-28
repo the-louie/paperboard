@@ -246,17 +246,20 @@ class SetupView(HomeAssistantView):
                                                     "screen in Home Assistant."})
         previous = hub.devices.devices.get(hub.devices.screen_for_mac(mac) or "")
         device = new_device(mac)
-        hub.devices.bind(screen.subentry_id, device)
-        for sid, other in hub.screens.items():  # the panel may have moved here from another one
-            if other.telemetry != (values := hub.devices.telemetry(sid)):
-                other.telemetry = values
-                async_dispatcher_send(self.hass, SIGNAL_CHECKIN.format(sid))
+        changed = hub.devices.bind(screen.subentry_id, device)
         hub.close_pairing()
         ir.async_delete_issue(self.hass, DOMAIN, f"repair_wanted_{screen.subentry_id}")
         ir.async_delete_issue(self.hass, DOMAIN, "unknown_device")
         hub.rejected_polls.pop(mac, None)
         _notify_paired(self.hass, screen, device, request.remote or "?",
                        previous.last_ip if previous else None)
+        for sid in changed & set(hub.screens):
+            hub.screens[sid].panel_changed()
+            async_dispatcher_send(self.hass, SIGNAL_CHECKIN.format(sid))
+        # The new panel fetches its first picture right after this answer: without the values of
+        # the one before it.
+        for sid in changed & set(hub.renderers):
+            await hub.renderers[sid].async_render()
         return _json({"status": 200, "api_key": device.api_key,
                       "friendly_id": device.friendly_id,
                       "image_url": base_url(hub, request) + image_path(screen, "bmp"),
@@ -346,6 +349,7 @@ class DisplayView(HomeAssistantView):
                             if h in request.headers}
         # Before anything is awaited: another panel may be paired to the screen meanwhile.
         hub.devices.record_telemetry(screen.subentry_id, screen.telemetry)
+        device = hub.devices.devices.get(screen.subentry_id)
         now = time.time()
         if request.headers.get("Update-Source") in BUTTON_SOURCES:
             # B-089: render before answering, so this very wake shows the new layout.
@@ -356,9 +360,10 @@ class DisplayView(HomeAssistantView):
                 else:
                     await renderer.async_step()  # short press: next layout
         rate = 60 if screen.frame is None else _refresh_rate(self.hass, hub, screen)
-        screen.last_checkin, screen.last_rate = now, rate
-        hub.devices.record_checkin(screen.subentry_id, now, rate, request.remote)
-        async_dispatcher_send(self.hass, SIGNAL_CHECKIN.format(screen.subentry_id))
+        if hub.devices.devices.get(screen.subentry_id) is device:
+            screen.last_checkin, screen.last_rate = now, rate
+            hub.devices.record_checkin(screen.subentry_id, now, rate, request.remote)
+            async_dispatcher_send(self.hass, SIGNAL_CHECKIN.format(screen.subentry_id))
         if screen.frame is None:
             return _json({"status": 202, "message": "No image rendered yet",
                           "refresh_rate": rate})

@@ -7,6 +7,7 @@ layouts render without the data. Never an exception toward a widget.
 
 from __future__ import annotations
 
+import asyncio
 import datetime as dt
 import logging
 from dataclasses import dataclass, field
@@ -113,7 +114,8 @@ class PriceProvider:
 
     def __init__(self, hass: HomeAssistant, entity_id: str | None) -> None:
         self.hass, self.entity = hass, entity_id
-        self._service_series: PriceSeries | None = None
+        self._service_series = PriceSeries()
+        self._lock = asyncio.Lock()  # one fetch at a time: each starts from the last one's end
         self._days: dict[dt.date, dict[str, list[dict[str, Any]]]] = {}  # area -> rows
         self._settings: tuple[str, tuple[str, ...]] = ("", ())  # what _days was asked with
         self._core_entry: str | None = None
@@ -129,7 +131,9 @@ class PriceProvider:
 
     def series(self) -> PriceSeries:
         if self._core_entry and not self._has_attr_prices():
-            return self._service_series or PriceSeries()
+            # Another currency's or area's prices are never shown, not even while new ones come.
+            return self._service_series if self._read_settings() == self._settings \
+                else PriceSeries()
         state = self.hass.states.get(self.entity) if self.entity else None
         if state is None:
             return PriceSeries()
@@ -139,8 +143,12 @@ class PriceProvider:
     async def async_refresh(self) -> None:
         if not self._core_entry or self._has_attr_prices():
             return
-        if (settings := self._read_settings()) != self._settings:
-            self._settings, self._days = settings, {}  # another currency's or area's prices
+        async with self._lock:
+            await self._fetch()
+
+    async def _fetch(self) -> None:
+        settings = self._read_settings()
+        days = dict(self._days) if settings == self._settings else {}
         today = dt_util.now().date()
         for day in (today, today + dt.timedelta(days=1)):
             try:
@@ -151,14 +159,15 @@ class PriceProvider:
             except (HomeAssistantError, ValueError, TimeoutError, ClientError) as err:
                 _LOGGER.debug("No Nord Pool prices for %s: %s", day, err)
                 continue
-            if self._read_settings() != settings:
-                return  # changed while we waited; Nord Pool reloads, and that fetches again
             # No answer, or an empty one: that day's prices from before are still the right ones.
             if any((resp or {}).values()):
-                self._days[day] = resp
-        # Looked up again: midnight, and a newer fetch, may have passed while we waited.
+                days[day] = resp
+        if self._read_settings() != settings:
+            return  # changed while we waited; Nord Pool reloads, and that fetches again
+        # Looked up again: midnight may have passed while we waited.
         today = dt_util.now().date()
-        self._days = {day: self._days[day] for day in sorted(self._days) if day >= today}
+        self._settings = settings
+        self._days = {day: days[day] for day in sorted(days) if day >= today}
         merged: dict[str, list[dict[str, Any]]] = {}
         for areas in self._days.values():
             for area, rows in areas.items():

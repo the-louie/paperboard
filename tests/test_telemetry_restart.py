@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 
+from custom_components.paperboard import async_unload_entry
 from custom_components.paperboard.const import CONF_PROFILE, DOMAIN, SUBENTRY_SCREEN
 from custom_components.paperboard.devices import (
     CHECKIN_SAVE_DELAY,
@@ -200,6 +201,8 @@ async def test_a_panel_paired_while_another_one_polls_keeps_its_own(
         await client.get("/api/display", headers=dev.display_headers()
                          | {"Update-Source": "button"})
     assert devices.telemetry("screen1") == {}
+    assert devices.devices["screen1"].last_checkin is None
+    assert hub_entry.runtime_data.screens["screen1"].last_checkin is None
 
 
 async def test_values_follow_the_panel_not_the_screen(hass: HomeAssistant) -> None:
@@ -247,14 +250,54 @@ async def test_first_picture_after_a_restart_has_the_panels_size(
 
 
 async def test_another_panel_does_not_show_the_first_ones_battery(
-        hass: HomeAssistant, hub_entry, hass_client_no_auth) -> None:
+        hass: HomeAssistant, freezer: FrozenDateTimeFactory, hub_entry,
+        hass_client_no_auth) -> None:
     client = await hass_client_no_auth()
     await (await _paired(hass, client, battery_v="3.95")).display()
-    assert _battery(hub_entry) == 70
-    await _paired(hass, client, mac="02:00:00:00:00:0B")
-    await hass.async_block_till_done(wait_background_tasks=True)
+    renderer = hub_entry.runtime_data.renderers["screen1"]
+    await renderer.async_render()  # the picture now has the value
+    drawn, real = [], ScreenRenderer.snapshot
+
+    def snapshot(self):
+        drawn.append(real(self).battery)
+        return real(self)
+
+    freezer.tick(7200)
+    with patch.object(ScreenRenderer, "snapshot", snapshot):
+        new = await _paired(hass, client, mac="02:00:00:00:00:0B")
+        assert drawn[-1] is None, "drawn again before the new panel got its answer"
     assert _battery(hub_entry) is None
     assert hass.states.get("sensor.hallen_battery").state == "unknown"
+    assert hass.states.get("sensor.hallen_last_check_in").state == "unknown"
+    assert hass.states.get("binary_sensor.hallen_missed_check_in").state == "off"
+    freezer.tick(2701)  # the new panel never polls
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert hass.states.get("binary_sensor.hallen_missed_check_in").state == "on"
+    await new.display()
+    assert hass.states.get("binary_sensor.hallen_missed_check_in").state == "off"
+
+
+async def test_the_screen_a_panel_left_shows_nothing_of_it(
+        hass: HomeAssistant, hass_client_no_auth) -> None:
+    assert await async_setup_component(hass, "http", {})
+    entry = MockConfigEntry(domain=DOMAIN, options={"refresh_rate": 900}, subentries_data=[
+        ConfigSubentryData(data={**SCREEN_DATA, "name": name, "image_token": name * 8},
+                           subentry_type=SUBENTRY_SCREEN, title=name, unique_id=None,
+                           subentry_id=name) for name in ("one", "two")])
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    client, hub = await hass_client_no_auth(), entry.runtime_data
+    for name in ("one", "two"):
+        hub.open_pairing(name)
+        dev = FakeTrmnl(client, battery_v="3.95")
+        await dev.setup()
+        await dev.display()
+    assert hub.renderers["one"].snapshot().battery is None
+    assert hub.renderers["two"].snapshot().battery == 70
+    assert hub.screens["one"].last_checkin is None and hub.screens["two"].last_checkin
+    assert hass.states.get("sensor.one_battery").state == "unknown"
 
 
 async def test_the_same_panel_paired_again_keeps_its_battery(
@@ -298,6 +341,17 @@ async def test_a_poll_during_a_reload_does_not_undo_a_pairing(
     await hass.async_block_till_done()
     saved = hass_storage[f"paperboard.{hub_entry.entry_id}.devices"]["data"]["screen1"]
     assert saved["api_key"] == new["key"]
+
+
+async def test_a_failed_unload_goes_on_saving(
+        hass: HomeAssistant, hub_entry, hass_client_no_auth) -> None:
+    await _paired(hass, await hass_client_no_auth())
+    devices = hub_entry.runtime_data.devices
+    with patch.object(hass.config_entries, "async_unload_platforms", return_value=False):
+        assert not await async_unload_entry(hass, hub_entry)
+    assert not devices._closed
+    assert await async_unload_entry(hass, hub_entry)
+    assert devices._closed
 
 
 async def test_an_odd_byte_in_a_poll_does_not_stop_the_saving(

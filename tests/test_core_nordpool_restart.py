@@ -4,6 +4,7 @@ The stand-in has core's order: the service is registered first, the sensor gets 
 entry is still being set up, and the service refuses every call until the entry is loaded.
 """
 
+import asyncio
 import datetime as dt
 
 import pytest
@@ -246,18 +247,45 @@ async def test_an_answer_asked_for_before_a_change_of_settings_is_not_kept(
     assert provider.series().unit.startswith("EUR")
 
 
-async def test_a_slow_fetch_over_midnight_leaves_a_newer_one_alone(
-        freezer: FrozenDateTimeFactory, nordpool: NordPool, provider: PriceProvider) -> None:
+async def test_a_slow_fetch_over_midnight_and_a_newer_one(
+        hass: HomeAssistant, freezer: FrozenDateTimeFactory, nordpool: NordPool,
+        provider: PriceProvider) -> None:
     async def slow():
         nordpool.odd = {}
         freezer.move_to(f"{TOMORROW}T00:00:30+00:00")
-        await provider.async_refresh()  # the newer one, done first
-        assert _days(provider.series()) == [TOMORROW, DAY_AFTER]
+        newer.append(hass.async_create_task(provider.async_refresh()))
+        await asyncio.sleep(0)
         return {"SE3": _rows(TOMORROW)}
 
+    newer = []
     nordpool.odd = {TOMORROW: slow}
     await provider.async_refresh()
+    assert _days(provider.series()) == [TOMORROW], "yesterday is over"
+    await newer[0]
     assert _days(provider.series()) == [TOMORROW, DAY_AFTER]
+
+
+async def test_no_price_gets_another_currencys_name_whatever_the_order(
+        hass: HomeAssistant, nordpool: NordPool, provider: PriceProvider) -> None:
+    """The change comes during a fetch whose last call then fails, and a newer fetch waits."""
+    await provider.async_refresh()
+
+    async def changed_meanwhile():
+        nordpool.odd = {day: {"SE3": _rows(day, 70.0)} for day in (TODAY, TOMORROW)}
+        hass.config_entries.async_update_entry(
+            nordpool.entry, data={"currency": "EUR", "areas": ["SE3"]})
+        assert provider.series().points == (), "the old prices are gone at once"
+        newer.append(hass.async_create_task(provider.async_refresh()))
+        await asyncio.sleep(0)
+        raise HomeAssistantError("refused")
+
+    newer = []
+    nordpool.odd = {TOMORROW: changed_meanwhile}
+    await provider.async_refresh()
+    assert provider.series().points == ()
+    await newer[0]
+    series = provider.series()
+    assert series.unit.startswith("EUR") and [p.value for p in series.points] == [0.07, 0.07]
 
 
 async def test_prices_keep_their_unit_when_the_entry_is_removed(

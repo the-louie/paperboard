@@ -70,14 +70,20 @@ class DeviceStore:
         except Exception as err:  # only the last battery value and size are lost
             _LOGGER.warning("Could not read the panels' last values, starting without: %s", err)
 
-    def bind(self, screen_id: str, device: PairedDevice) -> None:
+    def bind(self, screen_id: str, device: PairedDevice) -> set[str]:
+        """Pair the panel to the screen; returns the screens that got another panel, or none."""
+        old = self.devices.get(screen_id)
+        changed = set() if old is not None and old.mac == device.mac else {screen_id}
         # One MAC belongs to one screen: re-pairing elsewhere unbinds it here.
         for sid in [s for s, d in self.devices.items() if d.mac == device.mac]:
             del self.devices[sid]
             if sid != screen_id:
-                self._telemetry.pop(sid, None)  # else back if the panel returns there
+                changed.add(sid)
         self.devices[screen_id] = device
+        for sid in changed:
+            self._telemetry.pop(sid, None)
         self._save(1)
+        return changed
 
     def record_checkin(self, screen_id: str, at: float, rate: int,
                        ip: str | None = None) -> None:

@@ -14,7 +14,6 @@ from homeassistant.helpers.event import async_track_time_interval
 from . import PaperboardConfigEntry
 from .const import SIGNAL_CHECKIN
 from .entity import ScreenEntity
-from .runtime import HubRuntime, ScreenRuntime
 
 MISSED_POLLS = 3
 CHECK_EVERY = dt.timedelta(seconds=60)
@@ -34,15 +33,11 @@ class MissedCheckin(ScreenEntity, BinarySensorEntity):
     The last check-in and that rate survive restarts (B-093). The rate is the one in the last
     answer, not the screen's base rate: at night the schedule tells the device to sleep 1 h,
     and 3 x the 15 min base rate turned this on every night hour (seen 2026-11-08/09).
-    Before any check-in the clock starts at setup, so a device that never shows up also
+    Before any check-in the clock starts at setup or pairing, so a device that never shows up also
     turns this on.
     """
 
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
-
-    def __init__(self, hub: HubRuntime, screen: ScreenRuntime, key: str) -> None:
-        super().__init__(hub, screen, key)
-        self._since = time.time()
 
     @property
     def _allowed(self) -> int:
@@ -50,7 +45,7 @@ class MissedCheckin(ScreenEntity, BinarySensorEntity):
 
     @property
     def is_on(self) -> bool:
-        reference = self.screen.last_checkin or self._since
+        reference = self.screen.last_checkin or self.screen.waiting_since
         return time.time() - reference > self._allowed
 
     @property
