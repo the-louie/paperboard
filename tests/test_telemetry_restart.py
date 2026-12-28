@@ -1,6 +1,7 @@
 """What the panel said in its last poll outlives a restart: battery in the footer, its size (#9)."""
 
 import asyncio
+import threading
 from unittest.mock import patch
 
 import pytest
@@ -10,7 +11,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 
-from custom_components.paperboard import async_unload_entry
+from custom_components.paperboard import async_unload_entry, views
 from custom_components.paperboard.const import CONF_PROFILE, DOMAIN, SUBENTRY_SCREEN
 from custom_components.paperboard.devices import (
     CHECKIN_SAVE_DELAY,
@@ -276,6 +277,51 @@ async def test_another_panel_does_not_show_the_first_ones_battery(
     assert hass.states.get("binary_sensor.hallen_missed_check_in").state == "on"
     await new.display()
     assert hass.states.get("binary_sensor.hallen_missed_check_in").state == "off"
+
+
+@pytest.mark.parametrize("trouble", ["slow", "fails"])
+async def test_the_key_is_given_whatever_happens_to_the_drawing(
+        hass: HomeAssistant, hub_entry, hass_client_no_auth, monkeypatch, trouble) -> None:
+    client = await hass_client_no_auth()
+    await _paired(hass, client)
+    monkeypatch.setattr(views, "PAIRING_DRAW_WAIT", 0.05)
+    release = asyncio.Event()
+
+    async def render(_self):
+        if trouble == "fails":
+            raise RuntimeError("no drawing")
+        await release.wait()
+
+    with patch.object(ScreenRenderer, "async_render", render):
+        async with asyncio.timeout(5):
+            new = await _paired(hass, client, mac="02:00:00:00:00:0B")
+    release.set()
+    assert (await new.display())["status"] == 0
+
+
+async def test_a_drawing_begun_before_the_pairing_is_not_shown(
+        hass: HomeAssistant, hub_entry, hass_client_no_auth) -> None:
+    client = await hass_client_no_auth()
+    await (await _paired(hass, client, battery_v="3.95")).display()
+    screen = hub_entry.runtime_data.screens["screen1"]
+    renderer = hub_entry.runtime_data.renderers["screen1"]
+    begun, go_on, real = threading.Event(), threading.Event(), ScreenRenderer._draw
+
+    def draw(self, snap, layout):
+        if snap.battery == 70:  # the first panel's: still being drawn when the second is paired
+            begun.set()
+            assert go_on.wait(5)
+        return real(self, snap, layout)
+
+    with patch.object(ScreenRenderer, "_draw", draw):
+        old = hass.async_create_task(renderer.async_render())
+        assert await hass.async_add_executor_job(begun.wait, 5)
+        await _paired(hass, client, mac="02:00:00:00:00:0B")
+        clean = screen.frame
+        go_on.set()
+        await old
+    assert screen.frame is clean
+    assert not screen.logs
 
 
 async def test_the_screen_a_panel_left_shows_nothing_of_it(

@@ -5,12 +5,14 @@ Responses are built directly so they are never gzip-compressed (the firmware can
 
 from __future__ import annotations
 
+import asyncio
 import hmac
 import json
 import logging
 import time
 from http import HTTPStatus
 from ipaddress import ip_address
+from typing import Any
 
 from aiohttp import web
 from homeassistant.components import persistent_notification
@@ -215,6 +217,13 @@ def _notify_paired(hass: HomeAssistant, screen: ScreenRuntime, device: PairedDev
         notification_id=f"{DOMAIN}_paired_{screen.subentry_id}")
 
 
+async def _draw_for_new_panel(renderer: Any) -> None:
+    try:
+        await renderer.async_render()
+    except Exception:  # the next minute's drawing tries again
+        _LOGGER.exception("Could not draw %s for its new panel", renderer.screen.name)
+
+
 class SetupView(HomeAssistantView):
     """GET /api/setup: pairs a device, but only inside the window (docs/design/device-api.md)."""
 
@@ -257,9 +266,12 @@ class SetupView(HomeAssistantView):
             hub.screens[sid].panel_changed()
             async_dispatcher_send(self.hass, SIGNAL_CHECKIN.format(sid))
         # The new panel fetches its first picture right after this answer: without the values of
-        # the one before it.
+        # the one before it. The key matters more, so a slow or failed drawing never holds it up.
         for sid in changed & set(hub.renderers):
-            await hub.renderers[sid].async_render()
+            drawing = self.hass.async_create_background_task(
+                _draw_for_new_panel(hub.renderers[sid]), "paperboard new panel")
+            if sid == screen.subentry_id:
+                await asyncio.wait({drawing}, timeout=PAIRING_DRAW_WAIT)
         return _json({"status": 200, "api_key": device.api_key,
                       "friendly_id": device.friendly_id,
                       "image_url": base_url(hub, request) + image_path(screen, "bmp"),
@@ -275,6 +287,7 @@ TELEMETRY_HEADERS = ("Battery-Voltage", "RSSI", "FW-Version", "Model", "Width", 
                      "Refresh-Rate", "Image-Cached", "Wake-Time", "Reset-Reason", "WiFi-Band",
                      "Update-Source")
 MAX_HEADER_TEXT = 100
+PAIRING_DRAW_WAIT = 3  # s
 
 
 def _header_text(value: str) -> str:

@@ -221,7 +221,8 @@ class ScreenRenderer:
         layout = self.active_layout(snap.now)
         bucket = int(snap.now.timestamp()) // layout.clock_resolution
         held = self.held[0] if self.held else None
-        blob = json.dumps([bucket, held, snap.screen_name, snap.states, snap.stale_since,
+        blob = json.dumps([bucket, held, self.screen.panel, snap.screen_name, snap.states,
+                           snap.stale_since,
                            snap.battery, snap.forecasts,
                            snap.prices.points if snap.prices else None,
                            (snap.solar.hours, snap.solar.today_kwh) if snap.solar else None,
@@ -234,7 +235,7 @@ class ScreenRenderer:
         digest = self._hash(snap)
         if digest == self._last_hash and self.screen.frame is not None:
             return
-        started = time.perf_counter()
+        started, panel = time.perf_counter(), self.screen.panel
         try:
             frame, problems = await self.hass.async_add_executor_job(
                 self._draw, snap, self.active_layout(snap.now))
@@ -249,6 +250,8 @@ class ScreenRenderer:
             async_dispatcher_send(self.hass, SIGNAL_FRAME.format(self.screen.subentry_id))
             _LOGGER.exception("Layout error on %s, keeping the last image", self.screen.name)
             return
+        if self.screen.panel != panel:
+            return  # drawn with the values of the panel before; the pairing draws a new one
         self._last_hash = digest
         self.renders += 1
         self.last_render_ms = (time.perf_counter() - started) * 1000

@@ -16,6 +16,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import service
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import (
     MockConfigEntry,
     MockModule,
@@ -25,6 +26,7 @@ from pytest_homeassistant.common import (
     mock_platform,
 )
 
+from custom_components.paperboard import data
 from custom_components.paperboard.data import PriceProvider
 from custom_components.paperboard.prices import PriceSeries
 
@@ -295,3 +297,32 @@ async def test_prices_keep_their_unit_when_the_entry_is_removed(
     assert await hass.config_entries.async_remove(nordpool.entry.entry_id)
     await provider.async_refresh()
     assert provider.series() == before and before.unit.startswith("SEK")
+
+
+async def test_a_change_of_settings_and_back_never_mixes_currencies(
+        hass: HomeAssistant, nordpool: NordPool, provider: PriceProvider) -> None:
+    entry, sek = nordpool.entry, dict(nordpool.entry.data)
+
+    async def in_euro():
+        hass.config_entries.async_update_entry(entry, data={**sek, "currency": "EUR"})
+        return {"SE3": _rows(TOMORROW, 70.0)}
+
+    nordpool.odd = {TOMORROW: in_euro}
+    await provider.async_refresh()
+    hass.config_entries.async_update_entry(entry, data=sek)
+    assert provider.series().points == ()
+
+
+async def test_a_hanging_call_does_not_stop_the_other_day_or_the_next_fetch(
+        hass: HomeAssistant, nordpool: NordPool, monkeypatch) -> None:
+    """On the real clock: a frozen one never reaches the time limit."""
+    assert await hass.config_entries.async_setup(nordpool.entry.entry_id)
+    provider = PriceProvider(hass, nordpool.entity)
+    monkeypatch.setattr(data, "FETCH_LIMIT", 0.05)
+    nordpool.odd = {dt_util.now().date().isoformat(): asyncio.Event().wait}
+    async with asyncio.timeout(5):
+        await provider.async_refresh()
+        assert len(provider.series().points) == 1
+        nordpool.odd = {}
+        await provider.async_refresh()
+        assert len(provider.series().points) == 2

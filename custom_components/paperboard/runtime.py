@@ -45,6 +45,7 @@ class ScreenRuntime:
     telemetry: dict[str, str] = field(default_factory=dict)
     last_checkin: float | None = None  # time.time() of the last authenticated poll
     last_rate: int | None = None  # refresh_rate (s) the device was told in that poll
+    panel: int = 0  # counts the panels paired since setup: a picture belongs to one of them
     # Start of the wait for a first poll: setup, or when another panel was paired.
     waiting_since: float = field(default_factory=lambda: time.time())
     logs: deque[dict] = field(default_factory=lambda: deque(maxlen=LOG_ENTRIES))
@@ -53,7 +54,9 @@ class ScreenRuntime:
 
     def panel_changed(self) -> None:
         """Another panel, or none: nothing the last one said is true any more."""
+        self.panel += 1
         self.telemetry, self.last_checkin, self.last_rate = {}, None, None
+        self.logs.clear()
         self.waiting_since = time.time()
 
     def bmp(self) -> bytes | None:

@@ -29,6 +29,7 @@ from .prices import PriceSeries, from_service, from_state
 
 _LOGGER = logging.getLogger(__name__)
 REFRESH = dt.timedelta(minutes=30)
+FETCH_LIMIT = 60  # s for one day's prices; Nord Pool's own retries take over 20
 FORECAST_TYPES = ("hourly", "daily")
 
 
@@ -152,10 +153,11 @@ class PriceProvider:
         today = dt_util.now().date()
         for day in (today, today + dt.timedelta(days=1)):
             try:
-                resp = await self.hass.services.async_call(
-                    "nordpool", "get_prices_for_date",
-                    {"config_entry": self._core_entry, "date": day.isoformat()},
-                    blocking=True, return_response=True)
+                async with asyncio.timeout(FETCH_LIMIT):  # a hanging one would hold the lock
+                    resp = await self.hass.services.async_call(
+                        "nordpool", "get_prices_for_date",
+                        {"config_entry": self._core_entry, "date": day.isoformat()},
+                        blocking=True, return_response=True)
             except (HomeAssistantError, ValueError, TimeoutError, ClientError) as err:
                 _LOGGER.debug("No Nord Pool prices for %s: %s", day, err)
                 continue
@@ -164,8 +166,8 @@ class PriceProvider:
                 days[day] = resp
         # Looked up again: midnight may have passed while we waited.
         today = dt_util.now().date()
-        # Changed while we waited? Then series() shows none of this, and Nord Pool's reload fetches
-        # again.
+        if self._read_settings() != settings:
+            return  # the days may be in two currencies; Nord Pool reloads, and that fetches again
         self._settings = settings
         self._days = {day: days[day] for day in sorted(days) if day >= today}
         merged: dict[str, list[dict[str, Any]]] = {}
