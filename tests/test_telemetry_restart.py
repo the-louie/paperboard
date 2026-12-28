@@ -305,6 +305,7 @@ async def test_a_drawing_begun_before_the_pairing_is_not_shown(
     await (await _paired(hass, client, battery_v="3.95")).display()
     screen = hub_entry.runtime_data.screens["screen1"]
     renderer = hub_entry.runtime_data.renderers["screen1"]
+    screen.logs.append({"message": "from the first panel"})
     begun, go_on, real = threading.Event(), threading.Event(), ScreenRenderer._draw
 
     def draw(self, snap, layout):

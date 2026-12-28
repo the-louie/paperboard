@@ -2,7 +2,7 @@
 
 Open work only. Finished and dropped rows are in [backlog-done.md](backlog-done.md).
 
-Next ID: **B-152**
+Next ID: **B-153**
 
 **Sources:**
       Measured 18:05 on ha-host: a **warm** render takes **1,149 ms** (the max was 3,674 ms
@@ -41,16 +41,9 @@ This is the first refinement pass of the 6-phase plan (R §phases).
       To fix in review: wind in Beaufort is not converted but gets the label "mph" or "m/s"; "30.33 inHg" is cut
       off in Almanackan's grid at 800x480; no golden image shows imperial units.
 
-- [ ] **B-149 · Close issue #9** · 0.1h · prio P2 · src: B-148
-      WAITS (someone else: the reporter, that the battery value stays after a restart with 0.4.4). Then the owner closes it.
-- [ ] **B-150 · Prices from before a change of Nord Pool's settings** · 1h · prio P3 · src: independent reading of 0e6f83e
-      `PriceProvider._days` does not say which currency and area it is for. After a change of either, and a failed call for one day,
-      that day's old prices get the new currency's name, or hide the new area. It ends when the day is fetched or over. Clear `_days` when
-      the entry's currency or areas have changed. Also there: a fetch that starts before midnight and ends after a newer one drops tomorrow.
-- [ ] **B-151 · Small faults around pairing another panel** · 2h · prio P3 · src: independent reading of e4a63b5
-      After another panel is paired to a screen, the old one's battery value shows until the new one's first poll (`SetupView` leaves
-      `screen.telemetry`). A button poll in progress during a reload can overwrite a newer pairing about 30 s later. No test sends an
-      odd byte through `/api/display` (only `_header_text` is tested).
+- [ ] **B-152 · German translation** · 2h · prio P2 · src: issue #9, uhuwald's offer 2026-12-28
+      WAITS (someone else: uhuwald, the two `de.json` files, as a pull request or in an issue). Then: `python -m pytest tests/test_i18n*.py`, look at every
+      layout with `scripts/readme_images.py --lang de`, thank them in the release notes.
 
 ## Cross-cutting
 
