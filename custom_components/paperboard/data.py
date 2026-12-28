@@ -162,10 +162,10 @@ class PriceProvider:
             # No answer, or an empty one: that day's prices from before are still the right ones.
             if any((resp or {}).values()):
                 days[day] = resp
-        if self._read_settings() != settings:
-            return  # changed while we waited; Nord Pool reloads, and that fetches again
         # Looked up again: midnight may have passed while we waited.
         today = dt_util.now().date()
+        # Changed while we waited? Then series() shows none of this, and Nord Pool's reload fetches
+        # again.
         self._settings = settings
         self._days = {day: days[day] for day in sorted(days) if day >= today}
         merged: dict[str, list[dict[str, Any]]] = {}
