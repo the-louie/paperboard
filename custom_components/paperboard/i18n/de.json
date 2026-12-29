@@ -50,57 +50,57 @@
     "tomorrow_07": "Morgen 07:00",
     "tomorrow_07_short": "Morgen 07",
     "week": "Woche",
-    "week_short": "Wo"
+    "week_short": "KW"
   },
   "agenda": {
     "none": "kein Eintrag",
-    "title": "Kalender",
+    "title": "KALENDER",
     "all_day": "Ganzer Tag"
   },
   "holiday": {
     "Father's Day": "Vatertag",
     "Mother's Day": "Muttertag",
-    "Christmas Eve": "Weihnachtsabend",
+    "Christmas Eve": "Heiligabend",
     "Christmas Day": "Weihnachtstag",
     "New Year's Eve": "Silvester",
     "New Year's Day": "Neujahr",
-    "Midsummer Eve": "Midsommer Abend",
-    "Midsummer Day": "Midsommer Tag",
+    "Midsummer Eve": "Mittsommerabend",
+    "Midsummer Day": "Mittsommertag",
     "Easter Sunday": "Ostersonntag",
-    "Good Friday": "Good Friday",
-    "National Day of Sweden": "National Day of Sweden",
-    "All Saints' Day": "All Saints' Day"
+    "Good Friday": "Karfreitag",
+    "National Day of Sweden": "Schwedischer Nationalfeiertag",
+    "All Saints' Day": "Allerheiligen"
   },
   "weather": {
     "condition": {
       "clear-night": "Klar",
-      "cloudy": "Bw",
+      "cloudy": "Bewölkt",
       "fog": "Nebel",
       "hail": "Hagel",
       "lightning": "Gewitter",
       "lightning-rainy": "Gewitter, Regen",
-      "partlycloudy": "teils bw",
+      "partlycloudy": "Teils bewölkt",
       "pouring": "Es gießt",
-      "rainy": "regnerisch",
+      "rainy": "Regnerisch",
       "snowy": "Schnee",
-      "snowy-rainy": "Sleet",
+      "snowy-rainy": "Schneeregen",
       "sunny": "Sonnig",
       "windy": "Windig",
-      "windy-variant": "Windig drehend",
-      "exceptional": "besonders"
+      "windy-variant": "Windig, bewölkt",
+      "exceptional": "Außergewöhnlich"
     },
     "prose": {
       "condition": {
         "cloudy": "Grau",
-        "partlycloudy": "teilweise bw",
-        "sunny": "sonnig",
-        "clear-night": "klare Nacht",
-        "rainy": "regnerisch",
-        "pouring": "strömend",
+        "partlycloudy": "Teils bewölkt",
+        "sunny": "Sonnig",
+        "clear-night": "Klare Nacht",
+        "rainy": "Regnerisch",
+        "pouring": "Strömender Regen",
         "snowy": "Schnee",
         "snowy-rainy": "Schneeregen",
-        "fog": "nebelig",
-        "windy": "Windy",
+        "fog": "Neblig",
+        "windy": "Windig",
         "lightning": "Gewitter",
         "lightning-rainy": "Gewitterregen"
       },
@@ -110,26 +110,26 @@
       "join": "{a} und {b}"
     },
     "low": "min",
-    "dry_day": "dry"
+    "dry_day": "trocken"
   },
   "now": {
-    "now": "Außen",
-    "humidity": "Luftftgk.",
+    "now": "AUSSEN",
+    "humidity": "Feuchte",
     "wind": "Wind",
     "pressure": "Druck",
     "dew": "Taupunkt",
-    "updated": "geändert",
-    "stale": "STALE IMAGE",
+    "updated": "aktualisiert",
+    "stale": "ALTES BILD",
     "battery": "Batterie"
   },
   "now_rows": {
-    "indoor": "Innnen",
+    "indoor": "Innen",
     "feels_like": "gefühlt",
     "humidity": "Feuchte",
     "wind": "Wind",
     "dew_point": "Taupunkt",
     "pressure": "Druck",
-    "uv_index": "UV index",
+    "uv_index": "UV-Index",
     "rain_today": "Regen heute"
   },
   "footer": {
@@ -153,7 +153,7 @@
   },
   "chart": {
     "tomorrow_prices": "morgige Preise",
-    "tomorrow_due": "bis ~{at}",
+    "tomorrow_due": "ab ~{at}",
     "solar_caption": "erwartet heute {total}",
     "solar_left": " · {left} verbleiben",
     "price": "PREIS",
@@ -162,9 +162,9 @@
     "sunset": "Untergang",
     "sunrise": "Aufgang",
     "temperature": "TEMP",
-    "temperature_caption": "{min} bis {max}",
+    "temperature_caption": "{low} bis {high}",
     "precipitation": "REGEN",
-    "precipitation_caption": "{total} in total",
+    "precipitation_caption": "{total} insgesamt",
     "no_rain": "kein Regen erwartet"
   },
   "sky": {
@@ -178,35 +178,36 @@
     "temp": "TEMP",
     "rain": "REGEN",
     "wind": "WIND",
-    "price": "ENERGIE /KWH",
+    "price": "STROM /KWH",
     "now": "Jetzt"
   },
   "layout": {
-    "tidslinjen": "Timeline",
-    "tidningen": "Newspaper",
+    "tidslinjen": "Zeitachse",
+    "tidningen": "Zeitung",
     "bento": "Bento",
-    "tavlan": "Board",
+    "tavlan": "Tafel",
     "trmnl": "TRMNL",
-    "almanackan": "Almanac",
-    "energi": "Energy"
+    "almanackan": "Almanach",
+    "energi": "Energie"
   },
   "section": {
     "weather": "Wetter",
-    "forecast": "Vorhersage", "power_and_sun": "Power & sun",
+    "forecast": "Vorhersage",
+    "power_and_sun": "Strom & Sonne",
     "home": "Zuhause",
     "home_caps": "ZUHAUSE",
     "indoor_caps": "INNEN"
   },
   "ui": {
-    "bundled": "bundled",
-    "own_layout": "your layout file",
-    "own_schedule": "your schedule file"
+    "bundled": "mitgeliefert",
+    "own_layout": "eigene Layoutdatei",
+    "own_schedule": "eigene Zeitplandatei"
   },
   "energy_short": {
     "solar_expected_today": "PV heute"
   },
   "now_grid": {
     "rain_today": "Regen",
-    "tomorrow_07": "Mg 07"
+    "tomorrow_07": "Morg. 07"
   }
 }
