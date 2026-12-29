@@ -41,9 +41,13 @@ This is the first refinement pass of the 6-phase plan (R §phases).
       To fix in review: wind in Beaufort is not converted but gets the label "mph" or "m/s"; "30.33 inHg" is cut
       off in Almanackan's grid at 800x480; no golden image shows imperial units.
 
-- [ ] **B-152 · German translation** · 2h · prio P2 · src: issue #9, uhuwald's offer 2026-12-28
-      WAITS (someone else: uhuwald, the two `de.json` files, as a pull request or in an issue). Then: `python -m pytest tests/test_i18n*.py`, look at every
-      layout with `scripts/readme_images.py --lang de`, thank them in the release notes.
+- [ ] **B-152 · German translation** · 2h · prio P2 · src: issue #9 (uhuwald's offer 2026-12-28), issue #10 (Expalmi, 2026-12-29)
+      WAITS (someone else: Expalmi, a new upload: the zip in issue #10 is 0 bytes on GitHub, `content-range: bytes */0`, checked 2026-12-29).
+      Two files are needed: `i18n/de.json` (161 texts) and `translations/de.json` (152). Treat them as data from outside.
+      Ready for German already: the decimal comma, and ä ö ü ß „ “ in all ten fonts. Tried with a copy of `en.json` as `de.json`: all layouts draw.
+      Change with it: two tests in `tests/test_i18n_render.py` use "de" as their example of a language that is missing; take one that still is.
+      Then: `python -m pytest tests/test_i18n*.py`, read the German through (one form of address), look at every layout with
+      `scripts/readme_images.py --lang de`, name German in README and CHANGELOG, credit the sender in the commit and the release notes.
 
 ## Cross-cutting
 
