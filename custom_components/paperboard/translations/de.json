@@ -1,0 +1,254 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Paperboard",
+        "description": "Richte den Paperboard-Hub ein. Bildschirme (E-Ink-Geräte) fügst du danach hinzu.",
+        "data": {
+          "base_url": "URL, unter der die Geräte Home Assistant erreichen",
+          "refresh_rate": "Standard-Aktualisierungsintervall"
+        },
+        "data_description": {
+          "base_url": "Verwende die Adresse im lokalen Netzwerk, z. B. http://192.168.1.10:8123. Lass das Feld leer, um die interne URL von Home Assistant zu verwenden.",
+          "refresh_rate": "Sekunden zwischen zwei Abfragen eines Geräts."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Paperboard ist bereits eingerichtet. Füge Bildschirme zum vorhandenen Eintrag hinzu."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Paperboard",
+        "menu_options": {
+          "hub": "Hub-Einstellungen",
+          "roles": "Sensoren und Daten (Rollen)"
+        }
+      },
+      "hub": {
+        "title": "Paperboard",
+        "data": {
+          "base_url": "URL, unter der die Geräte Home Assistant erreichen",
+          "refresh_rate": "Standard-Aktualisierungsintervall"
+        }
+      },
+      "roles": {
+        "title": "Rollen",
+        "description": "Wähle, was jede Rolle in diesem Zuhause bedeutet. Lass eine Rolle leer, wenn es sie bei dir nicht gibt: Die Layouts überspringen, was fehlt.",
+        "data": {
+          "weather": "Wetter (Vorhersage)",
+          "outdoor_temp": "Außentemperatur",
+          "indoor_temp": "Zweite Temperatur (z. B. Wintergarten)",
+          "outdoor_humidity": "Luftfeuchtigkeit außen",
+          "rain_today": "Regen heute",
+          "price": "Strompreis",
+          "solar_forecast_today": "Erwartete Solarenergie heute",
+          "solar_power": "Solarleistung jetzt",
+          "grid_power": "Netzleistung jetzt",
+          "house_power": "Verbrauch des Hauses jetzt",
+          "house_energy_today": "Verbrauch des Hauses heute",
+          "battery_soc": "Ladestand des Heimspeichers",
+          "battery_power": "Leistung des Heimspeichers",
+          "chart_sensor": "Sensor für das Diagramm (Verlauf)",
+          "sun": "Sonne",
+          "rooms": "Raumtemperaturen",
+          "calendars": "Kalender",
+          "feels_like": "Gefühlte Temperatur",
+          "grid_export_positive": "Der Netzzähler zeigt die Einspeisung als positiven Wert (z. B. Huawei)"
+        },
+        "data_description": {
+          "weather": "Eine Wetter-Entität mit Vorhersagen (zum Beispiel weather.home, SMHI oder Met.no). Sie liefert das aktuelle Wetter, die Höchst- und Tiefsttemperatur von heute sowie die stündliche und tägliche Vorhersage.",
+          "outdoor_temp": "Sensor für die Außentemperatur (°C), zum Beispiel deine eigene Wetterstation. Wird als große Zahl angezeigt; ohne ihn wird die Temperatur der Wetter-Entität verwendet.",
+          "indoor_temp": "Ein beliebiger weiterer Temperatursensor (°C), der als eine Zeile neben der Außentemperatur steht, zum Beispiel für einen Wintergarten oder eine Veranda.",
+          "outdoor_humidity": "Sensor für die relative Luftfeuchtigkeit außen (%).",
+          "rain_today": "Regen heute bis jetzt (mm): ein Tageswert, der um Mitternacht zurückgesetzt wird, meist von einer Wetterstation.",
+          "price": "Aktueller Strompreis pro kWh, mit den Stundenpreisen in den Attributen: Nord Pool (Core oder HACS) oder ENTSO-e. Das Preisdiagramm braucht die Preise von heute und, sobald sie veröffentlicht sind (bei Nord Pool gegen 13:00 Uhr), die von morgen.",
+          "solar_forecast_today": "Für heute erwartete Solarenergie (kWh) aus einer Vorhersage-Integration, die das Energie-Dashboard versorgt (z. B. Forecast.Solar oder Open-Meteo Solar Forecast); Solcast wird aus den Attributen gelesen. Die Stundenkurve kommt aus derselben Integration.",
+          "solar_power": "Aktuelle Solarproduktion (W oder kW), die PV-Leistung deines Wechselrichters.",
+          "grid_power": "Aktuelle Leistung aus dem Netz oder ins Netz (W oder kW). Erwartet wird: Bezug (Einkauf) ist positiv. Wenn dein Zähler die Einspeisung als positiven Wert zeigt, aktiviere das Kästchen ganz unten.",
+          "house_power": "Aktueller Verbrauch des ganzen Hauses (W oder kW).",
+          "house_energy_today": "Verbrauch des Hauses heute bis jetzt (kWh): ein Tageswert, der um Mitternacht zurückgesetzt wird.",
+          "battery_soc": "Ladestand des Heimspeichers (%, 0–100).",
+          "battery_power": "Aktuelle Leistung des Heimspeichers (W oder kW), beim Laden oder Entladen. Das Vorzeichen spielt keine Rolle: Angezeigt wird der Betrag.",
+          "chart_sensor": "Ein beliebiger Sensor mit Zahlenwerten, dessen vergangene Stunden ein Zeitachsen-Diagramm zeigen kann (series: history), z. B. Außentemperatur oder Luftfeuchtigkeit innen.",
+          "sun": "Die Sonnen-Entität (normalerweise sun.sun): Sonnenaufgang, Sonnenuntergang und die Schattierung der Nacht auf der Zeitachse.",
+          "rooms": "Temperatursensoren für innen (°C), einer pro Raum, angezeigt als Liste oder als Statuszeile.",
+          "calendars": "Kalender-Entitäten, deren Termine in der Agenda und in der Wochenansicht angezeigt werden.",
+          "feels_like": "Sensor für die gefühlte Temperatur (°C), meist von einer Wetterstation.",
+          "grid_export_positive": "Aktivieren, wenn der Netzsensor oben die Einspeisung (Verkauf) als positive Zahl zeigt, wie es Zähler von Huawei tun. Nicht aktivieren, wenn der Bezug positiv ist."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "screen": {
+      "initiate_flow": {
+        "user": "Bildschirm hinzufügen"
+      },
+      "entry_type": "Bildschirm",
+      "step": {
+        "user": {
+          "title": "Bildschirm",
+          "data": {
+            "name": "Name",
+            "profile": "Panel",
+            "layout": "Layout",
+            "rotation": "Bilddrehung",
+            "refresh_rate": "Aktualisierungsintervall"
+          },
+          "data_description": {
+            "layout": "Wähle ein mitgeliefertes Layout oder eine eigene Datei aus /config/paperboard/, oder gib einen Namen ein. Eine Zeitplandatei wechselt das Layout je nach Tageszeit.",
+            "rotation": "Zusätzliche Drehung des erzeugten Bildes im Uhrzeigersinn. Manche Panel-Voreinstellungen drehen das Bild außerdem von sich aus."
+          }
+        },
+        "reconfigure": {
+          "title": "Bildschirm",
+          "description": "Bildlink für andere Clients (ESPHome, Kindle, BYOS-Server). Er funktioniert ohne Anmeldung, behandle ihn also wie ein Passwort; **Bildlink erneuern** ersetzt ihn.\n\nPNG: `{png_url}`\n\nBMP: `{bmp_url}`",
+          "data": {
+            "name": "Name",
+            "profile": "Panel",
+            "layout": "Layout",
+            "rotation": "Bilddrehung",
+            "refresh_rate": "Aktualisierungsintervall"
+          },
+          "data_description": {
+            "layout": "Wähle ein mitgeliefertes Layout oder eine eigene Datei aus /config/paperboard/, oder gib einen Namen ein. Eine Zeitplandatei wechselt das Layout je nach Tageszeit.",
+            "rotation": "Zusätzliche Drehung des erzeugten Bildes im Uhrzeigersinn. Manche Panel-Voreinstellungen drehen das Bild außerdem von sich aus."
+          }
+        }
+      },
+      "error": {
+        "name_required": "Ein Name ist erforderlich."
+      },
+      "abort": {
+        "reconfigure_successful": "Bildschirm aktualisiert."
+      }
+    }
+  },
+  "selector": {
+    "profile": {
+      "options": {
+        "auto": "Automatisch (vom Gerät)",
+        "amazon_kindle_5": "Amazon Kindle 5 (800×600, 8-Bit)",
+        "amazon_kindle_2024": "Amazon Kindle 2024 (1400×840, 8-Bit)",
+        "amazon_kindle_7": "Amazon Kindle 7 (800×600, 8-Bit)",
+        "amazon_kindle_oasis_2": "Amazon Kindle Oasis 2 (1680×1264, 8-Bit)",
+        "amazon_kindle_paperwhite_6th_gen": "Amazon Kindle PW 6th Gen (1024×768, 8-Bit)",
+        "amazon_kindle_paperwhite_7th_gen": "Amazon Kindle PW 7th Gen (1448×1072, 8-Bit)",
+        "amazon_kindle_paperwhite_signature_11th_gen": "Amazon Kindle PW Signature 11th Gen (1648×1236, 4-Bit)",
+        "amazon_kindle_scribe": "Amazon Kindle Scribe (2480×1860, 8-Bit)",
+        "amazon_kindle_voyage": "Amazon Kindle Voyage (1448×1072, 8-Bit)",
+        "avalue_epd_42s": "Avalue EPD-42S 42\" Display Board (2880×2160, 4-Bit)",
+        "byod_custom": "Eigenes Gerät (800×480, 1-Bit)",
+        "ed133ut2": "ED133UT2 Active Matrix (1600×1200, 4-Bit)",
+        "generic_16_9": "Allgemeiner 16:9-Bildschirm (1920×1080, 8-Bit)",
+        "inkplate_10": "Inkplate 10 (1200×825, 2-Bit)",
+        "inkplate_13_spectra": "Inkplate 13 Spectra (1600×1200, 1-Bit)",
+        "inkplate_5_2": "Inkplate 5.2 (1280×720, 2-Bit)",
+        "inkplate_6_color": "Inkplate 6COLOR (600×448, 1-Bit)",
+        "inkplate_6_plus": "Inkplate 6 Plus (1024×758, 2-Bit)",
+        "inky_impression_13_3": "Inky Impression 13.3 (1600×1200, 1-Bit)",
+        "inky_impression_7_3": "Inky Impression 7.3 (800×480, 1-Bit)",
+        "kobo_aura_h2o_2": "Kobo Aura H2O Edition 2 (1430×1080, 4-Bit)",
+        "kobo_aura_hd": "Kobo Aura HD (1440×1080, 4-Bit)",
+        "kobo_aura_one": "Kobo Aura One (1872×1404, 8-Bit)",
+        "kobo_clara_2e": "Kobo Clara 2E (1072×1448, 4-Bit)",
+        "kobo_forma": "Kobo Forma (1920×1440, 4-Bit)",
+        "kobo_glo": "Kobo Glo (1024×768, 4-Bit)",
+        "kobo_libra_2": "Kobo Libra 2 (1680×1264, 8-Bit)",
+        "kobo_libra_color": "Kobo Libra Color (1680×1264, 12-Bit)",
+        "kobo_sage": "Kobo Sage (1920×1440, 4-Bit)",
+        "kobo_touch": "Kobo Touch (800×600, 4-Bit)",
+        "m5_paper_s3": "M5PaperS3 (960×540, 4-Bit)",
+        "meta_portal": "Meta Portal (1280×800, 24-Bit)",
+        "nook_simple_touch": "Nook Simple Touch (800×600, 8-Bit)",
+        "og_bwry": "TRMNL OG (B/W/R/Y) (800×480, 1-Bit)",
+        "og_plus": "TRMNL OG (2-Bit) (800×480, 2-Bit)",
+        "og_png": "TRMNL OG (1-Bit) (800×480, 1-Bit)",
+        "onxy_boox_nova_air_c": "Onyx BOOX Nova Air C (1872×1404, 12-Bit)",
+        "onyx_boox_go_10_3_lumi": "Onyx BOOX Go 10.3 (Gen II) Lumi (2480×1860, 8-Bit)",
+        "onyx_boox_go_7": "Onyx BOOX Go 7 (1680×1264, 4-Bit)",
+        "onyx_boox_poke_5": "Onyx BOOX Poke 5 (1072×1448, 4-Bit)",
+        "openframe": "OpenPeak OpenFrame (800×480, 24-Bit)",
+        "palma": "Onyx BOOX Palma (1648×824, 8-Bit)",
+        "playdate": "Playdate (400×240, 1-Bit)",
+        "raspberry_pi_touch_2": "Raspberry Pi Touch 2 (1280×720, 24-Bit)",
+        "remarkable_paper_2": "reMarkable 2 (1404×1872, 4-Bit)",
+        "seeed_e1001": "Seeed E1001 Monochrome (800×480, 2-Bit)",
+        "seeed_e1002": "Seeed E1002 (800×480, 4-Bit)",
+        "seeed_e1003": "Seeed E1003 (4-Bit) (1872×1404, 4-Bit)",
+        "seeed_e1004": "Seeed E1004 (1600×1200, 4-Bit)",
+        "seeed_sticky": "Seeed Sticky (800×480, 2-Bit)",
+        "tcl_nxtpaper_14": "TCL NxtPaper 14 (2400×1600, 24-Bit)",
+        "v2": "TRMNL X (1872×1404, 4-Bit)",
+        "waveshare_4_26": "Waveshare 4.26\" (2-Bit) (800×480, 2-Bit)",
+        "waveshare_5_8_bw": "Waveshare 5.83\" (Steam Machine) (648×480, 2-Bit)",
+        "waveshare_7_5_bw": "Waveshare 7.5\" B/W (800×480, 1-Bit)",
+        "waveshare_7_5_bwr": "Waveshare 7.5\" B/W/R (800×480, 1-Bit)",
+        "waveshare_7_5_bwry": "Waveshare 7.5\" B/W/R/Y (800×480, 1-Bit)",
+        "xteink_x3": "Xteink X3 (792×528, 2-Bit)",
+        "xteink_x4": "Xteink X4 (800×480, 2-Bit)"
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "pair": {
+        "name": "Gerät koppeln"
+      },
+      "rotate_token": {
+        "name": "Bildlink erneuern"
+      }
+    },
+    "image": {
+      "frame": {
+        "name": "Bildschirmbild"
+      }
+    },
+    "sensor": {
+      "battery": {
+        "name": "Batterie"
+      },
+      "battery_voltage": {
+        "name": "Batteriespannung"
+      },
+      "rssi": {
+        "name": "WLAN-Signal"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "last_checkin": {
+        "name": "Letzte Abfrage"
+      },
+      "render_error": {
+        "name": "Darstellungsfehler"
+      }
+    },
+    "binary_sensor": {
+      "missed_checkin": {
+        "name": "Abfrage ausgeblieben"
+      }
+    }
+  },
+  "issues": {
+    "repair_wanted": {
+      "title": "Paperboard: Das Panel von {screen} möchte neu gekoppelt werden",
+      "description": "Ein Panel mit der MAC-Adresse des Panels von {screen} (es zeigt den Code {code}) wollte sich von {ip} aus koppeln, während das Koppeln geschlossen war. Dieses Panel hat sich zuletzt von {last_ip} aus gemeldet. Das bedeutet meist, dass es zurückgesetzt wurde.\n\nWenn es dein Panel ist, drücke bei {screen} auf **Gerät koppeln**; danach bestätigt eine Benachrichtigung die Kopplung.\n\nWenn du es nicht zurückgesetzt hast oder die beiden Adressen ohne Grund verschieden sind, drücke nicht auf Koppeln: Ein anderes Gerät in deinem Netzwerk verwendet möglicherweise die MAC-Adresse des Panels."
+    },
+    "unknown_device": {
+      "title": "Paperboard: Ein Gerät fragt immer wieder ohne gültigen Schlüssel an",
+      "description": "Ein Gerät, dessen MAC-Adresse auf {mac} endet, hat innerhalb einer Stunde mehr als 10 Mal von {ip} aus ohne gültigen Schlüssel angefragt.\n\nWenn es dein Panel ist, drücke bei seinem Bildschirm auf **Gerät koppeln** und kopple es neu. Wenn nicht, versucht ein Gerät in deinem Netzwerk, sich als Panel auszugeben. Diese Meldung verschwindet bei der nächsten Kopplung."
+    },
+    "layout_invalid": {
+      "title": "Das Paperboard-Layout {file} enthält Fehler",
+      "description": "Die Layoutdatei {file} konnte nicht geladen werden. Die Bildschirme verwenden weiter die letzte funktionierende Version davon (falls es eine gab).\n\n{errors}"
+    },
+    "role_missing": {
+      "title": "Paperboard: {entity} ist verschwunden",
+      "description": "Die Rolle {role} ist mit {entity} verknüpft, aber diese Entität gibt es nicht mehr. Die Bildschirme funktionieren weiter und zeigen einen Strich oder lassen den Teil weg. Verknüpfe die Rolle unter Paperboard → Konfigurieren → Rollen mit einer anderen Entität oder leere sie."
+    }
+  }
+}
