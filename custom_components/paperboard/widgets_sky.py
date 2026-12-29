@@ -95,5 +95,6 @@ def sun_moon(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, theme: Theme,
                                                           t["full"]), key=lambda p: p[0])
     when = upcoming[0].astimezone(tz)
     short = i18n.tl(lang, "date.weekday_abbr_lower")[when.weekday()]
-    svg.text(mx, r.y + p(54), f"{upcoming[1]} {short} {when.day}/{when.month}", small)
+    date = i18n.t(lang, "date.day_month", day=when.day, month=when.month)
+    svg.text(mx, r.y + p(54), f"{upcoming[1]} {short} {date}", small)
     return True

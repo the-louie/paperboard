@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- German (`de`): the screen texts, contributed by @Expalmi (#10), and Home Assistant's setup, options and
+  Repairs dialogs.
+- A language decides how a date is written: "Sunday 8 November" in English, "Sonntag, 8. November" in German.
+  Two new texts in `i18n/`: `date.full` and `date.day_month`.
+
 ### Fixed
 - After a change of the currency or the area in Home Assistant's Nord Pool integration, no prices from
   before the change are shown. In 0.4.4 a day that couldn't be fetched kept its old prices.

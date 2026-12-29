@@ -36,7 +36,7 @@
       },
       "roles": {
         "title": "Rollen",
-        "description": "Wähle, was jede Rolle in diesem Zuhause bedeutet. Lass eine Rolle leer, wenn es sie bei dir nicht gibt: Die Layouts überspringen, was fehlt.",
+        "description": "Lege fest, welche Entität in deinem Zuhause welche Rolle übernimmt. Lass eine Rolle leer, wenn es sie bei dir nicht gibt: Die Layouts überspringen, was fehlt.",
         "data": {
           "weather": "Wetter (Vorhersage)",
           "outdoor_temp": "Außentemperatur",
@@ -204,7 +204,7 @@
     },
     "image": {
       "frame": {
-        "name": "Bildschirmbild"
+        "name": "Bildschirminhalt"
       }
     },
     "sensor": {
@@ -236,11 +236,11 @@
   "issues": {
     "repair_wanted": {
       "title": "Paperboard: Das Panel von {screen} möchte neu gekoppelt werden",
-      "description": "Ein Panel mit der MAC-Adresse des Panels von {screen} (es zeigt den Code {code}) wollte sich von {ip} aus koppeln, während das Koppeln geschlossen war. Dieses Panel hat sich zuletzt von {last_ip} aus gemeldet. Das bedeutet meist, dass es zurückgesetzt wurde.\n\nWenn es dein Panel ist, drücke bei {screen} auf **Gerät koppeln**; danach bestätigt eine Benachrichtigung die Kopplung.\n\nWenn du es nicht zurückgesetzt hast oder die beiden Adressen ohne Grund verschieden sind, drücke nicht auf Koppeln: Ein anderes Gerät in deinem Netzwerk verwendet möglicherweise die MAC-Adresse des Panels."
+      "description": "Ein Panel mit der MAC-Adresse des Panels von {screen} (es zeigt den Code {code}) wollte sich von {ip} aus koppeln, obwohl die Kopplung gerade nicht freigegeben war. Das bereits gekoppelte Panel hat sich zuletzt von {last_ip} aus gemeldet. Eine solche Anfrage bedeutet meist, dass das Panel zurückgesetzt wurde.\n\nWenn es dein Panel ist, drücke in Home Assistant bei {screen} auf **Gerät koppeln**; danach bestätigt eine Benachrichtigung die Kopplung.\n\nWenn du es nicht zurückgesetzt hast oder die beiden Adressen ohne Grund verschieden sind, drücke nicht auf **Gerät koppeln**: Ein anderes Gerät in deinem Netzwerk verwendet möglicherweise die MAC-Adresse des Panels."
     },
     "unknown_device": {
       "title": "Paperboard: Ein Gerät fragt immer wieder ohne gültigen Schlüssel an",
-      "description": "Ein Gerät, dessen MAC-Adresse auf {mac} endet, hat innerhalb einer Stunde mehr als 10 Mal von {ip} aus ohne gültigen Schlüssel angefragt.\n\nWenn es dein Panel ist, drücke bei seinem Bildschirm auf **Gerät koppeln** und kopple es neu. Wenn nicht, versucht ein Gerät in deinem Netzwerk, sich als Panel auszugeben. Diese Meldung verschwindet bei der nächsten Kopplung."
+      "description": "Ein Gerät, dessen MAC-Adresse auf {mac} endet, hat innerhalb einer Stunde mehr als 10 Mal von {ip} aus ohne gültigen Schlüssel angefragt.\n\nWenn es dein Panel ist, drücke in Home Assistant beim zugehörigen Bildschirm auf **Gerät koppeln** und kopple es neu. Wenn nicht, versucht ein Gerät in deinem Netzwerk, sich als Panel auszugeben. Diese Meldung verschwindet bei der nächsten Kopplung."
     },
     "layout_invalid": {
       "title": "Das Paperboard-Layout {file} enthält Fehler",
@@ -248,7 +248,7 @@
     },
     "role_missing": {
       "title": "Paperboard: {entity} ist verschwunden",
-      "description": "Die Rolle {role} ist mit {entity} verknüpft, aber diese Entität gibt es nicht mehr. Die Bildschirme funktionieren weiter und zeigen einen Strich oder lassen den Teil weg. Verknüpfe die Rolle unter Paperboard → Konfigurieren → Rollen mit einer anderen Entität oder leere sie."
+      "description": "Die Rolle {role} ist mit {entity} verknüpft, aber diese Entität gibt es nicht mehr. Die Bildschirme funktionieren weiter und zeigen einen Strich oder lassen den Teil weg. Verknüpfe die Rolle unter Paperboard → Konfigurieren → Sensoren und Daten (Rollen) mit einer anderen Entität oder leere sie."
     }
   }
 }

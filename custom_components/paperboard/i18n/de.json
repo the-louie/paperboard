@@ -1,6 +1,6 @@
 {
   "language": {
-    "name": "German"
+    "name": "Deutsch"
   },
   "date": {
     "weekday": [
@@ -44,6 +44,8 @@
       "November",
       "Dezember"
     ],
+    "full": "{weekday}, {day}. {month}",
+    "day_month": "{day}.{month}.",
     "today": "Heute",
     "tomorrow": "Morgen",
     "tomorrow_hh": "MORGEN {hh}",
@@ -94,7 +96,7 @@
         "cloudy": "Grau",
         "partlycloudy": "Teils bewölkt",
         "sunny": "Sonnig",
-        "clear-night": "Klare Nacht",
+        "clear-night": "Klar",
         "rainy": "Regnerisch",
         "pouring": "Strömender Regen",
         "snowy": "Schnee",
@@ -153,7 +155,7 @@
   },
   "chart": {
     "tomorrow_prices": "morgige Preise",
-    "tomorrow_due": "ab ~{at}",
+    "tomorrow_due": "kommen ~{at}",
     "solar_caption": "erwartet heute {total}",
     "solar_left": " · {left} verbleiben",
     "price": "PREIS",

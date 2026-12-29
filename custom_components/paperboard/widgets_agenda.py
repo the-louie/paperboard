@@ -60,7 +60,7 @@ def agenda(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, theme: Theme, d
             delta = (day - snap.now.date()).days
             short = i18n.tl(snap.lang, "date.weekday_abbr_lower")[day.weekday()]
             label = words["today"] if delta == 0 else words["tomorrow"] if delta == 1 else \
-                f"{short} {day.day}/{day.month}"
+                f"{short} " + i18n.t(snap.lang, "date.day_month", day=day.day, month=day.month)
             svg.text(r.x, y + p(13), label, head)
             svg.line(r.x, y + p(16), r.x + r.w, y + p(16), 1)
             y += p(20)

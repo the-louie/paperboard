@@ -44,6 +44,8 @@
       "november",
       "december"
     ],
+    "full": "{weekday} {day} {month}",
+    "day_month": "{day}/{month}",
     "today": "Idag",
     "tomorrow": "Imorgon",
     "tomorrow_hh": "IMORGON {hh}",

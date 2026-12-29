@@ -89,12 +89,37 @@ def test_every_layout_renders_empty_in_every_language() -> None:
 
 
 def test_unknown_language_renders_english() -> None:
-    svg = render_spec(LAYOUTS["tidslinjen"], english_owner_snapshot(lang="de"), MEASURE, Theme())
+    svg = render_spec(LAYOUTS["tidslinjen"], english_owner_snapshot(lang="fi"), MEASURE, Theme())
     assert "Sunday" in " ".join(_texts(svg))
 
 
+@pytest.mark.parametrize(("lang", "long", "short"), [
+    ("en", "Sunday 8 November", "Tue 10/11"), ("sv", "Söndag 8 november", "tis 10/11"),
+    ("nl", "Zondag 8 November", "di 10/11"), ("de", "Sonntag, 8. November", "Di 10.11.")])
+def test_dates_are_written_as_the_language_does(lang: str, long: str, short: str) -> None:
+    """The header and the agenda take the order and the dots of a date from the catalog."""
+    snap = english_owner_snapshot(lang=lang)
+    texts = _texts(render_spec(LAYOUTS["tidningen"], snap, MEASURE, Theme()))
+    assert any(text.startswith(long) for text in texts), texts
+    assert short in texts
+    assert long in _texts(render_spec(LAYOUTS["tidslinjen"], snap, MEASURE, Theme()))
+
+
+def test_moon_date_is_written_as_the_language_does() -> None:
+    """The next moon phase: "10/11" in English, "10.11." in German."""
+    import re
+
+    from custom_components.paperboard.layout_file import parse
+    spec = parse("name: x\ngrid: {columns: [fr], rows: [fr], areas: [a]}\n"
+                 "widgets: [{type: sun_moon, area: a, options: {show: moon}}]\n", "x")
+    for lang, form in (("en", r"\w+ \d+/\d+"), ("de", r"\w+ \d+\.\d+\.")):
+        texts = _texts(render_spec(spec, english_owner_snapshot(lang=lang), MEASURE, Theme()))
+        assert any(re.search(form + "$", text) for text in texts), (lang, texts)
+
+
 @pytest.mark.parametrize(("ha_language", "expected"),
-                         [("en", "en"), ("en-GB", "en"), ("sv", "sv"), ("de", "en")])
+                         [("en", "en"), ("en-GB", "en"), ("sv", "sv"), ("de", "de"),
+                          ("de-AT", "de"), ("fi", "en")])
 async def test_renderer_follows_home_assistant(hass: HomeAssistant, hub_entry, ha_language: str,
                                                expected: str) -> None:
     hass.config.language = ha_language

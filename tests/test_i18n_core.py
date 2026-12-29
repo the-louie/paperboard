@@ -60,7 +60,7 @@ def test_layout_text_from_a_catalog_key() -> None:
 
     assert layout_text({"key": "section.home"}, "en") == "Home"
     assert layout_text({"key": "section.home"}, "sv") == "Hemmet"
-    assert layout_text({"key": "section.home"}, "de") == "Home"
+    assert layout_text({"key": "section.home"}, "fi") == "Home"  # no Finnish yet: English
     assert layout_text({"key": "no.such"}, "en") == "no.such"  # visible, never an exception
 
 

@@ -2,7 +2,7 @@
 
 Open work only. Finished and dropped rows are in [backlog-done.md](backlog-done.md).
 
-Next ID: **B-153**
+Next ID: **B-156**
 
 **Sources:**
       Measured 18:05 on ha-host: a **warm** render takes **1,149 ms** (the max was 3,674 ms
@@ -41,12 +41,15 @@ This is the first refinement pass of the 6-phase plan (R §phases).
       To fix in review: wind in Beaufort is not converted but gets the label "mph" or "m/s"; "30.33 inHg" is cut
       off in Almanackan's grid at 800x480; no golden image shows imperial units.
 
-- [ ] **B-152 · Add the German translation, credited to Expalmi** · 2h (4h with the dialogs) · prio P2 · src: issue #10, the file came by mail 2026-12-29
-      WAITS (question 472)
-      Checked: `i18n/de.json` has all 161 texts, none extra, 1 broken placeholder, 1 typing error, 18 texts left in English, 22 words to better.
-      `translations/de.json` (152 texts) did not come. Plan: the file as it came with Expalmi as author, our changes in a commit of their own,
-      the three tests that use "de" as a missing language (`test_layout_text_from_a_catalog_key`, `test_unknown_language_renders_english`,
-      `test_renderer_follows_home_assistant`), "8. November" with a dot, README and CHANGELOG, thanks in the release notes.
+- [ ] **B-155 · The sender's corrections of the German texts** · 0.5h · prio P2 · src: issue #10
+      WAITS (someone else: Expalmi, reads the dialogs and our changes on the branch `german-translation`). Ask too: "SOLAR" or "PV" in the charts.
+      No answer by the next release: the texts go out as they are.
+- [ ] **B-153 · The white box behind sunset and sunrise fits the text** · 1h · prio P3 · src: the reading of the German texts 2026-12-29
+      `night_shading` in `widgets_series.py` has fixed boxes of 74 and 70 px. "Untergang 16:02" is 93 px, "Aufgang 07:33" 84 px, and Dutch is
+      longer still, so the text runs out over the night pattern. Measure the text instead; the English golden images must stay the same.
+- [ ] **B-154 · The English pairing warning names the button and says which panel it means** · 0.5h · prio P3 · src: same reading
+      `issues.repair_wanted`: "do not press Pair" should be **Pair device**, and "This panel last checked in from" means the panel already
+      paired, not the one asking. Change `strings.json`, `en`, `sv` and `nl`; the German has it right.
 
 ## Cross-cutting
 

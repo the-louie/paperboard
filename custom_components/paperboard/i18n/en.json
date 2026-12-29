@@ -44,6 +44,8 @@
       "November",
       "December"
     ],
+    "full": "{weekday} {day} {month}",
+    "day_month": "{day}/{month}",
     "today": "Today",
     "tomorrow": "Tomorrow",
     "tomorrow_hh": "TOMORROW {hh}",

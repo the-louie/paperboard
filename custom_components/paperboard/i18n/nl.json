@@ -44,6 +44,8 @@
       "November",
       "December"
     ],
+    "full": "{weekday} {day} {month}",
+    "day_month": "{day}/{month}",
     "today": "Vandaag",
     "tomorrow": "Morgen",
     "tomorrow_hh": "MORGEN {hh}",

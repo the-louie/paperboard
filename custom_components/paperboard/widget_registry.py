@@ -33,6 +33,11 @@ def _weekday(lang: str, snap: Snapshot) -> str:
 def _month(lang: str, snap: Snapshot) -> str:
     return i18n.tl(lang, "date.month")[snap.now.month - 1]
 
+
+def _full_date(lang: str, snap: Snapshot) -> str:
+    return i18n.t(lang, "date.full", weekday=_weekday(lang, snap), day=snap.now.day,
+                  month=_month(lang, snap))
+
 def layout_text(value: Any, lang: str) -> Any:
     """A text from a layout file: a plain string, a catalog key ({key: section.home}, what the
     bundled layouts use, so a new language needs only its catalog), or one string per
@@ -73,7 +78,7 @@ def _header(svg: Svg, r: Rect, snap: Snapshot, m: Measurer, t: Theme, o: dict) -
     if style == "titlebar":
         return _titlebar(svg, r, snap, m, t, o)
     lang = snap.lang
-    title = f"{_weekday(lang, snap)} {snap.now.day} {_month(lang, snap)}"
+    title = _full_date(lang, snap)
     p = t.px
     big, rest = t.text("m", bold=True), t.text("m")
     base = r.y + r.h / 2 + p(7)
@@ -107,7 +112,7 @@ def _header(svg: Svg, r: Rect, snap: Snapshot, m: Measurer, t: Theme, o: dict) -
 
 def _date_line(snap: Snapshot, o: dict, with_year: bool = False) -> tuple[str, str]:
     lang = snap.lang
-    first = f"{_weekday(lang, snap)} {snap.now.day} {_month(lang, snap)}"
+    first = _full_date(lang, snap)
     if with_year:
         first += f" {snap.now.year}"
     second = []
